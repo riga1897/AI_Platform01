@@ -1,0 +1,561 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Еженедельный re-run для security audit (понедельник, 06:00 UTC).
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "20"
+
+jobs:
+  # ---------------------------------------------------------------------
+  # Lint backend: ruff + mypy
+  # ---------------------------------------------------------------------
+  lint:
+    name: Lint (ruff format + ruff check + mypy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Cache Poetry venv
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pypoetry
+          key: poetry-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
+
+      - name: Install deps
+        run: poetry install --no-interaction --no-root
+
+      - name: Lint (ruff format --check, ruff check, mypy)
+        run: bash scripts/lint.sh
+
+  # ---------------------------------------------------------------------
+  # Backend tests: 8 чанков параллельно через matrix
+  # ---------------------------------------------------------------------
+  test:
+    name: Backend tests (chunk ${{ matrix.chunk }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [1, 2, 3, 4, 5, 6, 7, 8]
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: ai_platform_user
+          POSTGRES_PASSWORD: ai_platform_password
+          POSTGRES_DB: ai_platform_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ai_platform_user"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ai_platform_user:ai_platform_password@localhost:5432/ai_platform_db
+      SECRET_KEY: ci-secret-key-only-for-testing-not-for-production-use-minimum-50-chars
+      DEBUG: "True"
+      ENVIRONMENT: dev
+      ALLOWED_HOSTS: "*"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Cache Poetry venv
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pypoetry
+          key: poetry-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
+
+      - name: Install deps
+        run: poetry install --no-interaction --no-root
+
+      - name: Run chunk ${{ matrix.chunk }}
+        run: bash scripts/run-tests.sh --chunk ${{ matrix.chunk }}
+
+  # ---------------------------------------------------------------------
+  # Migration check: makemigrations --check --dry-run
+  # ---------------------------------------------------------------------
+  migrations:
+    name: Migrations up-to-date
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: ai_platform_user
+          POSTGRES_PASSWORD: ai_platform_password
+          POSTGRES_DB: ai_platform_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ai_platform_user"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ai_platform_user:ai_platform_password@localhost:5432/ai_platform_db
+      SECRET_KEY: ci-secret-key-only-for-testing-not-for-production-use-minimum-50-chars
+      DEBUG: "True"
+      ENVIRONMENT: dev
+      ALLOWED_HOSTS: "*"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install deps
+        run: poetry install --no-interaction --no-root
+      - name: Check migrations
+        run: poetry run python manage.py makemigrations --check --dry-run
+
+  # ---------------------------------------------------------------------
+  # OpenAPI schema validation: спектр генерируется без warning/error
+  # ---------------------------------------------------------------------
+  schema:
+    name: OpenAPI schema valid
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_USER: ai_platform_user
+          POSTGRES_PASSWORD: ai_platform_password
+          POSTGRES_DB: ai_platform_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ai_platform_user"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ai_platform_user:ai_platform_password@localhost:5432/ai_platform_db
+      SECRET_KEY: ci-secret-key-only-for-testing-not-for-production-use-minimum-50-chars
+      DEBUG: "True"
+      ENVIRONMENT: dev
+      ALLOWED_HOSTS: "*"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install deps
+        run: poetry install --no-interaction --no-root
+      - name: Generate schema (must produce no warnings)
+        run: poetry run python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yaml
+      # Сравнение с baseline openapi/schema.yml: любая разница → fail.
+      # Когда API меняется намеренно — обновить openapi/schema.yml в том же PR
+      # командой `python manage.py spectacular --file openapi/schema.yml`.
+      - name: Diff against checked-in baseline (openapi/schema.yml)
+        run: |
+          if ! diff -u openapi/schema.yml /tmp/schema.yaml; then
+            echo "::error::OpenAPI schema отличается от openapi/schema.yml — обновите baseline в PR." >&2
+            exit 1
+          fi
+
+  # ---------------------------------------------------------------------
+  # README endpoint coverage: fails if openapi/schema.yml has a path that
+  # is not documented anywhere in README.md.
+  # No database needed — pure YAML + text parsing.
+  # When this fails: add the missing endpoint(s) to the API section of
+  # README.md, then re-run to confirm.
+  # ---------------------------------------------------------------------
+  readme-endpoints:
+    name: README endpoint coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Check README covers all schema paths
+        run: python scripts/check_readme_endpoints.py
+
+  # ---------------------------------------------------------------------
+  # Test badge drift check (PRs only): fails if README badge is >100 behind
+  # real count. Reminds contributors to update before merging.
+  # No database needed — uses grep to count "def test_" in source dirs.
+  # When this fails, run: bash scripts/update-test-badge.sh  and commit.
+  # On push to main the badge-update job below fixes it automatically.
+  # ---------------------------------------------------------------------
+  badge-drift:
+    name: Test badge drift check
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check test count badge
+        run: bash scripts/check-test-badge.sh --threshold 100
+
+  # ---------------------------------------------------------------------
+  # Auto-update test badge (main only): runs update-test-badge.sh after
+  # every push to main and commits the refreshed README.md back to the
+  # branch if the count changed. Uses GITHUB_TOKEN — no extra secrets needed.
+  # Not triggered on PRs to avoid permission issues with fork workflows.
+  # ---------------------------------------------------------------------
+  badge-update:
+    name: Auto-update test badge (main only)
+    runs-on: ubuntu-latest
+    # Only run after core quality gates pass — badge should reflect a green build.
+    needs: [lint, test, migrations, schema, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry
+        run: pipx install poetry
+
+      - name: Cache Poetry venv
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pypoetry
+          key: poetry-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
+
+      - name: Install deps
+        run: poetry install --no-interaction --no-root
+
+      - name: Update test badge
+        run: bash scripts/update-test-badge.sh
+
+      - name: Commit updated badge if README.md changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "Badge is already up to date — nothing to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "chore: auto-update test badge [skip ci]"
+            git push
+          fi
+
+  # ---------------------------------------------------------------------
+  # Frontend: install + typecheck + build
+  # ---------------------------------------------------------------------
+  frontend:
+    name: Frontend (typecheck + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install
+        run: npm ci
+      # Шаг "lint" для фронта: typecheck через tsc --noEmit.
+      # Отдельный eslint в проекте сейчас не настроен (его подключение —
+      # в follow-up). Этот шаг падает при любых TS-ошибках до билда.
+      - name: Typecheck (lint-эквивалент для TS-проекта)
+        run: npm run typecheck
+      - name: Test (vitest)
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  # ---------------------------------------------------------------------
+  # Smoke-test env generator scripts
+  # ---------------------------------------------------------------------
+  smoke_env_scripts:
+    name: Smoke-test env generator scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke-test generate-docker-env.sh
+        run: bash scripts/test-generate-docker-env.sh
+      - name: Smoke-test generate-preprod-env.sh
+        run: bash scripts/test-generate-preprod-env.sh
+      - name: Smoke-test generate-production-env.sh
+        run: bash scripts/test-generate-production-env.sh
+
+  # ---------------------------------------------------------------------
+  # Security audit: pip-audit + npm audit
+  # Critical CVE — блокируют merge (exit 1).
+  # High и ниже — annotation (::warning::), не блокируют.
+  # ---------------------------------------------------------------------
+  audit:
+    name: Security audit (Critical blocks merge)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Poetry + pip-audit
+        run: |
+          pipx install poetry
+          pipx install pip-audit
+
+      - name: Export requirements for pip-audit
+        run: poetry export --without-hashes --format requirements.txt --output /tmp/requirements.txt
+
+      # pip-audit JSON parse:
+      #   - severity CRITICAL → exit 1 (блокирует merge);
+      #   - severity HIGH/MEDIUM/LOW → ::warning:: (видно в Annotations).
+      # pip-audit сам возвращает non-zero при любых находках, поэтому
+      # пропускаем через `|| true` и решение принимаем по JSON.
+      - name: pip-audit (Python deps)
+        run: |
+          set +e
+          pip-audit --requirement /tmp/requirements.txt --format json > /tmp/pip-audit.json
+          set -e
+          python <<'PY'
+          import json, sys, os
+          try:
+              data = json.load(open("/tmp/pip-audit.json"))
+          except Exception as e:
+              print(f"::error::pip-audit JSON parse failed: {e}")
+              sys.exit(1)
+          deps = data.get("dependencies", []) if isinstance(data, dict) else data
+          critical = []
+          warnings = []
+          for dep in deps:
+              name = dep.get("name", "?")
+              for vuln in dep.get("vulns", []) or []:
+                  vid = vuln.get("id", "?")
+                  # severity может быть в aliases/severity/cvss; pip-audit JSON
+                  # неконсистентен между версиями. Берём то, что нашли.
+                  sev = (vuln.get("severity") or "").upper()
+                  if not sev:
+                      for alias in vuln.get("aliases", []) or []:
+                          if isinstance(alias, dict) and alias.get("severity"):
+                              sev = alias["severity"].upper()
+                              break
+                  line = f"{name} {vid} severity={sev or 'UNKNOWN'}"
+                  if sev == "CRITICAL":
+                      critical.append(line)
+                  else:
+                      warnings.append(line)
+          for w in warnings:
+              print(f"::warning::pip-audit: {w}")
+          if critical:
+              for c in critical:
+                  print(f"::error::pip-audit CRITICAL: {c}")
+              sys.exit(1)
+          PY
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # npm audit JSON parse:
+      #   - vulnerabilities[*].severity == "critical" → exit 1;
+      #   - high/moderate/low → ::warning::.
+      - name: npm audit (frontend)
+        working-directory: frontend
+        run: |
+          set +e
+          npm audit --omit=dev --json > /tmp/npm-audit.json
+          set -e
+          python <<'PY'
+          import json, sys
+          try:
+              data = json.load(open("/tmp/npm-audit.json"))
+          except Exception as e:
+              print(f"::error::npm audit JSON parse failed: {e}")
+              sys.exit(1)
+          vulns = data.get("vulnerabilities", {}) or {}
+          critical = []
+          warnings = []
+          for pkg, info in vulns.items():
+              sev = (info.get("severity") or "").lower()
+              line = f"{pkg} severity={sev or 'unknown'}"
+              if sev == "critical":
+                  critical.append(line)
+              else:
+                  warnings.append(line)
+          for w in warnings:
+              print(f"::warning::npm audit: {w}")
+          if critical:
+              for c in critical:
+                  print(f"::error::npm audit CRITICAL: {c}")
+              sys.exit(1)
+          PY
+
+  # ---------------------------------------------------------------------
+  # Docker: build test image (cached) → compose up → pytest → tear down
+  # Verifies the containerised app builds and passes tests end-to-end.
+  # The Dockerfile `test` stage (FROM web AS test) installs dev deps on top
+  # of the production image.  Docker BuildKit caches that layer in the
+  # GitHub Actions cache so `poetry install` is skipped on subsequent runs,
+  # reducing job time by 60-120 s.
+  # Failing build or tests blocks the PR.
+  # ---------------------------------------------------------------------
+  docker:
+    name: Docker build + containerised pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Enable Docker BuildKit via Buildx (required for cache-from/cache-to)
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Build the `test` stage and load it into the local Docker daemon.
+      # cache-from/cache-to use the GitHub Actions cache API (type=gha) so
+      # unchanged layers — especially the poetry install layer — are reused
+      # across runs without any manual cache-move step.
+      - name: Build Docker test image (with layer cache)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: test
+          load: true
+          tags: network-test:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start db and redis services
+        run: docker compose --project-name ci up -d db redis
+
+      - name: Wait for db to be healthy
+        run: |
+          MAX=30
+          for i in $(seq 1 $MAX); do
+            if docker compose --project-name ci exec -T db pg_isready -U ai_platform_user -d ai_platform_db 2>/dev/null; then
+              echo "DB is ready after $i attempt(s)"
+              exit 0
+            fi
+            echo "Waiting for db... ($i/$MAX)"
+            sleep 3
+          done
+          echo "::error::DB did not become ready after $MAX attempts" >&2
+          exit 1
+
+      - name: Wait for redis to be healthy
+        run: |
+          MAX=30
+          for i in $(seq 1 $MAX); do
+            if docker compose --project-name ci exec -T redis redis-cli ping 2>/dev/null | grep -q PONG; then
+              echo "Redis is ready after $i attempt(s)"
+              exit 0
+            fi
+            echo "Waiting for redis... ($i/$MAX)"
+            sleep 2
+          done
+          echo "::error::Redis did not become ready after $MAX attempts" >&2
+          exit 1
+
+      # Run pytest inside the pre-built test image.  The container joins the
+      # compose project network (ci_default) so it can reach `db` and `redis`
+      # by service name, exactly as docker-compose.yml expects.
+      - name: Run pytest inside test container
+        run: |
+          docker run --rm \
+            --network ci_default \
+            -e SECRET_KEY=ci-secret-key-only-for-testing-not-for-production-use-minimum-50-chars \
+            -e DEBUG=True \
+            -e ENVIRONMENT=dev \
+            -e ALLOWED_HOSTS="*" \
+            -e DATABASE_URL=postgresql://ai_platform_user:ai_platform_password@db:5432/ai_platform_db \
+            -e CELERY_BROKER_URL=redis://redis:6379/0 \
+            -e AI_PROVIDER=openai \
+            -e EMBEDDING_PROVIDER=fake \
+            -e EMBEDDING_MODEL=fake-embedding-1536 \
+            -e EMBEDDING_DIM=1536 \
+            -e RAG_ENABLED=False \
+            network-test:ci \
+            pytest tests/ network/tests/ data_sync/tests/ \
+              -q --tb=short -x -p no:cacheprovider
+
+      - name: Tear down
+        if: always()
+        run: docker compose --project-name ci down -v
+
+  # ---------------------------------------------------------------------
+  # Publish Docker image to GHCR (main only, after all checks pass)
+  # Image is tagged with the git SHA and "latest".
+  # No extra secrets needed — uses the built-in GITHUB_TOKEN.
+  # To pull: docker pull ghcr.io/<owner>/<repo>:<sha>
+  # ---------------------------------------------------------------------
+  publish:
+    name: Publish Docker image to GHCR
+    runs-on: ubuntu-latest
+    needs: [lint, test, migrations, schema, readme-endpoints, smoke_env_scripts, audit, frontend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata (tags + labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=${{ github.sha }}
+            type=raw,value=latest
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

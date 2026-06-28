@@ -1,0 +1,12 @@
+{% load account %}{% load i18n %}{% autoescape off %}{% user_display user as user_display %}{% blocktranslate with site_name=current_site.name site_domain=current_site.domain %}Здравствуйте!
+
+Вы получили это письмо, потому что адрес {{ email }} был указан при регистрации на {{ site_domain }}.
+
+Для подтверждения email-адреса перейдите по ссылке:
+{{ activate_url }}
+
+Если вы не регистрировались на {{ site_domain }} — просто проигнорируйте это письмо.
+
+С уважением,
+Команда {{ site_name }}
+{{ site_domain }}{% endblocktranslate %}{% endautoescape %}

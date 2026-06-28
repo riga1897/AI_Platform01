@@ -1,0 +1,209 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Предпросмотр email-шаблонов | {{ site_title|default:"Django Admin" }}{% endblock %}
+
+{% block content_title %}
+<h1>📧 Предпросмотр email-шаблонов</h1>
+{% endblock %}
+
+{% block content %}
+<style>
+  .email-preview-layout {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .email-preview-sidebar {
+    flex: 0 0 260px;
+    min-width: 200px;
+  }
+  .email-preview-main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .template-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .template-list li {
+    margin-bottom: 6px;
+  }
+  .template-list a {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 4px;
+    text-decoration: none;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #333;
+    font-size: 13px;
+    transition: background 0.15s;
+  }
+  .template-list a:hover {
+    background: #f0f4ff;
+    border-color: #417690;
+  }
+  .template-list a.active {
+    background: #417690;
+    color: #fff;
+    border-color: #417690;
+    font-weight: 600;
+  }
+  .preview-card {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .preview-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #ddd;
+    font-size: 13px;
+    color: #555;
+  }
+  .preview-card-header strong {
+    color: #333;
+  }
+  .subject-line {
+    padding: 8px 16px;
+    background: #fffbe6;
+    border-bottom: 1px solid #ffe58f;
+    font-size: 13px;
+    color: #333;
+  }
+  .subject-line span {
+    color: #888;
+    font-size: 12px;
+    margin-right: 6px;
+  }
+  #email-body-frame {
+    width: 100%;
+    border: none;
+    min-height: 600px;
+    display: block;
+  }
+  .hint-box {
+    color: #888;
+    font-size: 13px;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .open-link {
+    font-size: 12px;
+    color: #417690;
+    text-decoration: none;
+  }
+  .open-link:hover {
+    text-decoration: underline;
+  }
+  .mock-badge {
+    display: inline-block;
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffc107;
+    border-radius: 3px;
+    font-size: 11px;
+    padding: 2px 7px;
+    margin-left: 8px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    vertical-align: middle;
+  }
+</style>
+
+<div class="email-preview-layout">
+
+  <!-- Sidebar: template chooser -->
+  <aside class="email-preview-sidebar">
+    <h2 style="font-size:14px;margin:0 0 10px 0;color:#333;">Выберите шаблон</h2>
+    <ul class="template-list">
+      {% for key, entry in templates.items %}
+      <li>
+        <a href="?template={{ key }}"
+           class="{% if selected_key == key %}active{% endif %}">
+          {{ entry.label }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% if selected_key %}
+    <div style="margin-top:20px;padding:12px;background:#f4f4f4;border-radius:4px;font-size:12px;color:#555;line-height:1.6;">
+      <strong>Данные — мок</strong><br>
+      Письмо рендерится с тестовыми данными: пользователь <em>Иван Петров</em>, адрес <em>ivan.petrov@example.com</em>.
+      Ссылки не ведут на реальные эндпоинты.
+    </div>
+    {% endif %}
+  </aside>
+
+  <!-- Main: preview area -->
+  <div class="email-preview-main">
+    {% if selected_key %}
+
+      <div class="preview-card">
+
+        <div class="preview-card-header">
+          <div>
+            <strong>{{ selected_label }}</strong>
+            <span class="mock-badge">MOCK</span>
+          </div>
+          <a class="open-link"
+             href="?template={{ selected_key }}&mode=body"
+             target="_blank"
+             title="Открыть письмо в новой вкладке">
+            ↗ Открыть в новой вкладке
+          </a>
+        </div>
+
+        <!-- Subject line -->
+        <div class="subject-line" id="subject-line">
+          <span>Тема:</span>
+          <em id="subject-text">загрузка…</em>
+        </div>
+
+        <!-- Body iframe -->
+        <iframe
+          id="email-body-frame"
+          src="?template={{ selected_key }}&mode=body"
+          title="Предпросмотр письма"
+          onload="autoResizeFrame(this)">
+        </iframe>
+
+      </div>
+
+    {% else %}
+      <div class="hint-box">
+        ← Выберите шаблон из списка слева, чтобы увидеть предпросмотр.
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+<script>
+  function autoResizeFrame(frame) {
+    try {
+      const h = frame.contentDocument.body.scrollHeight;
+      if (h > 200) frame.style.minHeight = h + 32 + "px";
+    } catch(e) {}
+  }
+
+  {% if selected_key %}
+  // Fetch and display the subject line
+  fetch("?template={{ selected_key }}&mode=subject")
+    .then(r => r.text())
+    .then(t => {
+      document.getElementById("subject-text").textContent = t.trim() || "(без темы)";
+    })
+    .catch(() => {
+      document.getElementById("subject-text").textContent = "(ошибка загрузки)";
+    });
+  {% endif %}
+</script>
+{% endblock %}

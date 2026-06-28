@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<demoDocument>
+  <productId>payguard</productId>
+  <documentTitle>Счет поставщика Восток Фуд #VF-4421</documentTitle>
+  <payload><![CDATA[
+{
+  "productId": "payguard",
+  "documentTitle": "Счет поставщика Восток Фуд #VF-4421",
+  "fileLabel": "payguard-manual-sync.json",
+  "inputSummary": "JSON-счет поставщика с 4 новыми закупочными позициями: по строкам есть оплата, удержание, согласование и запрос пояснения.",
+  "metrics": [
+    { "label": "Потенциальная переплата", "value": "98 320 ₽", "tone": "#71665d" },
+    { "label": "Строк в документе", "value": "4", "tone": "#8b8076" },
+    { "label": "На удержание", "value": "1", "tone": "#dc2626" },
+    { "label": "К оплате", "value": "1", "tone": "#059669" }
+  ],
+  "actions": [
+    { "title": "Лосось филе 5 кг", "text": "Переплата выше блокирующего порога. Оплату строки нужно удержать до пояснений.", "status": "На удержание" },
+    { "title": "Масло сливочное 82,5%", "text": "Цена выше контроля, но риск не блокирующий. Требуется согласование.", "status": "На согласование" },
+    { "title": "Яйцо С1", "text": "Рост умеренный, достаточно запросить пояснение поставщика.", "status": "Запросить пояснение" },
+    { "title": "Рис жасмин", "text": "Цена в допустимом диапазоне. Можно передать к оплате.", "status": "К оплате" }
+  ],
+  "details": {
+    "activeCaseId": "salmon",
+    "draft": {
+      "supplier": "Восток Фуд",
+      "position": "Лосось филе охлажденный 5 кг",
+      "invoicePrice": 2120,
+      "baselinePrice": 1780,
+      "controlSource": "Контракт Q2",
+      "quantity": 180,
+      "pack": "короб 5 кг"
+    },
+    "cases": [
+      { "id": "salmon", "title": "Лосось филе 5 кг", "supplier": "Восток Фуд", "position": "Лосось филе охлажденный 5 кг", "invoicePrice": 2120, "baselinePrice": 1780, "controlSource": "Контракт Q2", "quantity": 180, "pack": "короб 5 кг" },
+      { "id": "butter", "title": "Масло сливочное 82,5%", "supplier": "МолСнаб Север", "position": "Масло сливочное 82,5% монолит", "invoicePrice": 760, "baselinePrice": 700, "controlSource": "История закупок", "quantity": 420, "pack": "короб 20 кг" },
+      { "id": "eggs", "title": "Яйцо С1", "supplier": "Ферма Рассвет", "position": "Яйцо куриное С1", "invoicePrice": 118, "baselinePrice": 114, "controlSource": "Медиана сети", "quantity": 1800, "pack": "лоток 30 шт" },
+      { "id": "rice", "title": "Рис жасмин", "supplier": "Азия Трейд", "position": "Рис жасмин мешок 10 кг", "invoicePrice": 840, "baselinePrice": 850, "controlSource": "Прайс поставщика", "quantity": 120, "pack": "мешок 10 кг" }
+    ],
+    "rows": [
+      { "item": { "id": "salmon", "title": "Лосось филе 5 кг", "supplier": "Восток Фуд", "position": "Лосось филе охлажденный 5 кг", "invoicePrice": 2120, "baselinePrice": 1780, "controlSource": "Контракт Q2", "quantity": 180, "pack": "короб 5 кг" }, "analysis": { "deviation": 19.1, "overpay": 61200, "riskScore": 98, "status": "На удержание", "tone": "#dc2626", "summary": "Строку лучше остановить до пояснения поставщика.", "reason": "Цена заметно выше контрактной, сумма переплаты блокирующая.", "action": "Удержать оплату, запросить пояснение и передать кейс закупкам и финансам.", "trigger": "Отклонение выше 14% или переплата выше 50 000 ₽.", "actionPack": ["Удержать оплату строки.", "Запросить причину роста цены.", "Приложить контракт Q2 к согласованию."] } },
+      { "item": { "id": "butter", "title": "Масло сливочное 82,5%", "supplier": "МолСнаб Север", "position": "Масло сливочное 82,5% монолит", "invoicePrice": 760, "baselinePrice": 700, "controlSource": "История закупок", "quantity": 420, "pack": "короб 20 кг" }, "analysis": { "deviation": 8.6, "overpay": 25200, "riskScore": 49, "status": "На согласование", "tone": "#d97706", "summary": "Нужно согласование ответственного сотрудника.", "reason": "Отклонение выше рабочего порога, но сумма риска не блокирующая.", "action": "Отправить строку на согласование с расчетом переплаты.", "trigger": "Отклонение от 7% до 14%.", "actionPack": ["Показать расчет отклонения.", "Приложить историю закупок.", "Разрешить оплату после подтверждения."] } },
+      { "item": { "id": "eggs", "title": "Яйцо С1", "supplier": "Ферма Рассвет", "position": "Яйцо куриное С1", "invoicePrice": 118, "baselinePrice": 114, "controlSource": "Медиана сети", "quantity": 1800, "pack": "лоток 30 шт" }, "analysis": { "deviation": 3.5, "overpay": 7200, "riskScore": 18, "status": "Запросить пояснение", "tone": "#2563eb", "summary": "Достаточно короткого пояснения.", "reason": "Умеренный рост может быть связан с сезонностью.", "action": "Запросить пояснение поставщика и сохранить его в карточке документа.", "trigger": "Отклонение от 2% до 7%.", "actionPack": ["Запросить короткое пояснение.", "Проверить единицу измерения.", "Сохранить комментарий в истории документа."] } },
+      { "item": { "id": "rice", "title": "Рис жасмин", "supplier": "Азия Трейд", "position": "Рис жасмин мешок 10 кг", "invoicePrice": 840, "baselinePrice": 850, "controlSource": "Прайс поставщика", "quantity": 120, "pack": "мешок 10 кг" }, "analysis": { "deviation": -1.2, "overpay": 0, "riskScore": 8, "status": "К оплате", "tone": "#059669", "summary": "Строка проходит проверку PayGuard.", "reason": "Цена не выше контрольной.", "action": "Передать строку к оплате без дополнительного согласования.", "trigger": "Цена в допустимом диапазоне.", "actionPack": ["Отметить строку проверенной.", "Передать к оплате.", "Сохранить расчет в журнале."] } }
+    ],
+    "summary": {
+      "totalOverpay": 93600,
+      "riskRows": 3,
+      "readyRows": 1,
+      "decisionTitle": "Частичная оплата",
+      "decisionText": "Оплатить только проверенные строки, проблемные отправить на удержание, согласование или пояснение.",
+      "decisionTone": "#dc2626",
+      "payableRows": 1,
+      "holdRows": 1,
+      "approvalRows": 1,
+      "explanationRows": 1,
+      "payableNames": "Рис жасмин",
+      "holdNames": "Лосось филе 5 кг",
+      "approvalNames": "Масло сливочное 82,5%",
+      "explanationNames": "Яйцо С1"
+    }
+  }
+}
+
+  ]]></payload>
+</demoDocument>

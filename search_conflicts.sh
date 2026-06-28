@@ -1,0 +1,1 @@
+grep -n -E "<<<<<<<|=======|>>>>>>>" docs/roadmap.md

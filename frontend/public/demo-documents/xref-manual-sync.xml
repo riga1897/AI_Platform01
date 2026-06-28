@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<demoDocument>
+  <productId>xref</productId>
+  <documentTitle>RFQ клиента Завод Линия #ZX-771</documentTitle>
+  <payload><![CDATA[
+{
+  "productId": "xref",
+  "documentTitle": "RFQ клиента Завод Линия #ZX-771",
+  "fileLabel": "xref-manual-sync.json",
+  "inputSummary": "JSON-запрос клиента с 4 новыми строками: рекомендация, инженерная проверка, согласование цены и отсутствие предложения.",
+  "metrics": [
+    { "label": "Найдено аналогов", "value": "5", "tone": "#4d7c5b" },
+    { "label": "Высокая уверенность", "value": "1", "tone": "#5f8a62" },
+    { "label": "Требуют проверки", "value": "1", "tone": "#9a7b32" },
+    { "label": "Без предложения", "value": "1", "tone": "#64748b" }
+  ],
+  "actions": [
+    { "title": "FLT-20A", "text": "Аналог технически подходит и может идти в КП.", "status": "Рекомендовать" },
+    { "title": "DRV-900", "text": "Есть кандидат, но цена выше контрольной. Нужно коммерческое согласование.", "status": "Согласовать цену" },
+    { "title": "SNS-14", "text": "Параметры близкие, но требуется проверка инженером.", "status": "Проверка инженером" },
+    { "title": "VAL-MICRO", "text": "Подтвержденного аналога нет, строку нужно отправить поставщикам.", "status": "Нет предложения" }
+  ],
+  "details": {
+    "sourceRequest": {
+      "customer": "Завод Линия",
+      "requestSource": "Ручной XML/JSON импорт RFQ #ZX-771",
+      "priceSource": "История КП и согласованный прайс Q2",
+      "evidenceSources": ["Заявка клиента", "Datasheet исходной позиции", "Каталог аналогов", "История замен"]
+    },
+    "requestLines": [
+      { "id": "line-filter-alt", "article": "FLT-20A", "name": "Фильтр 20 мкм для линии сиропа", "specs": "20 мкм, 1/2, пищевой допуск, до 8 бар", "quantity": 30, "requestPrice": null, "controlPrice": 1450, "lineStatus": "Подбор выполнен" },
+      { "id": "line-drive", "article": "DRV-900", "name": "Частотный привод 0,75 кВт", "specs": "0,75 кВт, 220 В, IP20, Modbus", "quantity": 6, "requestPrice": 9200, "controlPrice": 8800, "lineStatus": "Нужно согласовать цену" },
+      { "id": "line-sensor-alt", "article": "SNS-14", "name": "Датчик температуры санитарный", "specs": "PT100, гильза 80 мм, Tri-Clamp, IP67", "quantity": 10, "requestPrice": null, "controlPrice": 3600, "lineStatus": "Нужна инженерная проверка" },
+      { "id": "line-valve-micro", "article": "VAL-MICRO", "name": "Микроклапан дозатора редкой серии", "specs": "DN8, редкий фланец, пищевой допуск, до 120 C", "quantity": 4, "requestPrice": null, "controlPrice": 14200, "lineStatus": "Нет предложения" }
+    ],
+    "candidatesByLine": {
+      "line-filter-alt": [
+        { "id": "cand-filter-1", "article": "NF-20P", "name": "Фильтр пищевой 20 мкм", "brand": "NordFilter", "price": 1390, "availability": "В наличии", "confidence": 94, "datasheet": 98, "specsMatch": "Совпадают резьба, класс фильтрации и пищевой допуск.", "difference": "Корпус короче на 8 мм, монтаж не меняется.", "recommendation": "Рекомендовать", "actionPack": ["Включить в КП как основной аналог.", "Приложить datasheet.", "Отметить замену в истории."], "tone": "#059669", "commercialTone": "#059669", "commercialCheck": "Цена в норме", "priceDelta": -4.1 }
+      ],
+      "line-drive": [
+        { "id": "cand-drive-1", "article": "INV-075M", "name": "Частотный привод 0,75 кВт Modbus", "brand": "Voltix", "price": 9680, "availability": "2 дня", "confidence": 91, "datasheet": 96, "specsMatch": "Совпадают мощность, питание и Modbus.", "difference": "Цена выше согласованного прайса.", "recommendation": "Рекомендовать", "actionPack": ["Согласовать цену перед КП.", "Приложить расчет отклонения.", "Зафиксировать срок поставки."], "tone": "#059669", "commercialTone": "#d97706", "commercialCheck": "Согласовать цену", "priceDelta": 10.0 }
+      ],
+      "line-sensor-alt": [
+        { "id": "cand-sensor-1", "article": "TMP-TC80", "name": "Датчик температуры Tri-Clamp 80 мм", "brand": "SensePro", "price": 3520, "availability": "В наличии", "confidence": 78, "datasheet": 89, "specsMatch": "Тип сенсора и присоединение совпадают.", "difference": "Нужно проверить длину гильзы и материал контакта.", "recommendation": "На проверку", "actionPack": ["Передать инженеру datasheet.", "Проверить материал контакта.", "Подтвердить длину гильзы."], "tone": "#d97706", "commercialTone": "#059669", "commercialCheck": "Цена в норме", "priceDelta": -2.2 }
+      ],
+      "line-valve-micro": []
+    },
+    "lineResults": [
+      { "line": { "id": "line-filter-alt", "article": "FLT-20A", "name": "Фильтр 20 мкм для линии сиропа", "specs": "20 мкм, 1/2, пищевой допуск, до 8 бар", "quantity": 30, "requestPrice": null, "controlPrice": 1450, "lineStatus": "Подбор выполнен" }, "result": { "tone": "#059669", "status": "Рекомендовать", "candidate": "NF-20P", "action": "Можно использовать как основной аналог.", "note": "94% уверенность, 98% datasheet." } },
+      { "line": { "id": "line-drive", "article": "DRV-900", "name": "Частотный привод 0,75 кВт", "specs": "0,75 кВт, 220 В, IP20, Modbus", "quantity": 6, "requestPrice": 9200, "controlPrice": 8800, "lineStatus": "Нужно согласовать цену" }, "result": { "tone": "#d97706", "status": "Рекомендовать после согласования цены", "candidate": "INV-075M", "action": "Согласовать цену перед включением в предложение.", "note": "91% уверенность, цена выше контроля на 10%." } },
+      { "line": { "id": "line-sensor-alt", "article": "SNS-14", "name": "Датчик температуры санитарный", "specs": "PT100, гильза 80 мм, Tri-Clamp, IP67", "quantity": 10, "requestPrice": null, "controlPrice": 3600, "lineStatus": "Нужна инженерная проверка" }, "result": { "tone": "#d97706", "status": "На инженерную проверку", "candidate": "TMP-TC80", "action": "Проверить ограничения по материалу и длине гильзы.", "note": "Кандидат нельзя рекомендовать автоматически." } },
+      { "line": { "id": "line-valve-micro", "article": "VAL-MICRO", "name": "Микроклапан дозатора редкой серии", "specs": "DN8, редкий фланец, пищевой допуск, до 120 C", "quantity": 4, "requestPrice": null, "controlPrice": 14200, "lineStatus": "Нет предложения" }, "result": { "tone": "#475569", "status": "Нет предложения", "candidate": "нет", "action": "Создать RFQ поставщикам или передать в ручной подбор.", "note": "Подтвержденного складского аналога нет." } }
+    ],
+    "documentSummary": {
+      "ready": 1,
+      "priceApproval": 1,
+      "engineering": 1,
+      "noOffer": 1,
+      "decision": "Частично готово: есть строки с согласованием, инженерной проверкой и RFQ"
+    }
+  }
+}
+
+  ]]></payload>
+</demoDocument>

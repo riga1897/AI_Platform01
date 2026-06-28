@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="Mini vacuum">
+  <rect width="640" height="480" fill="#eef2ff"/>
+  <path d="M178 242c0-68 56-124 124-124h74c54 0 98 44 98 98v54H178z" fill="#2563eb"/>
+  <rect x="220" y="170" width="116" height="70" rx="28" fill="#bfdbfe"/>
+  <path d="M468 244h92c18 0 32 14 32 32v6H468z" fill="#1e3a8a"/>
+  <circle cx="244" cy="294" r="30" fill="#111827"/>
+  <circle cx="418" cy="294" r="30" fill="#111827"/>
+  <text x="320" y="420" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#1e3a8a">MINI VAC</text>
+</svg>

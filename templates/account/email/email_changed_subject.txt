@@ -1,0 +1,1 @@
+{% load i18n %}{% autoescape off %}[Retail Network] Email-адрес вашей учётной записи изменён{% endautoescape %}

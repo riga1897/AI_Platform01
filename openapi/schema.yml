@@ -1,0 +1,5348 @@
+openapi: 3.0.3
+info:
+  title: EN Platform API
+  version: 1.0.0
+  description: AI-платформа для управления розничной сетью
+paths:
+  /api/v1/:
+    get:
+      operationId: api_v1_retrieve
+      description: Returns a directory of available API resources with hyperlinks.
+        Authenticated users see links to all domain resources. Unauthenticated users
+        receive a hint on how to obtain a JWT token via POST /auth/login/.
+      summary: API root
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: API resource directory.
+  /api/v1/ai/chat/:
+    post:
+      operationId: api_v1_ai_chat_create
+      description: Chat with the AI assistant. The assistant always has context of
+        the user's wishlist. Pass conversation history to maintain a multi-turn dialogue.
+      summary: AI chat with wishlist context
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            examples:
+              SimpleQuestion:
+                value:
+                  message: Что из моего вишлиста стоит купить первым?
+                  history: []
+                summary: Simple question
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+          description: ''
+        '400':
+          description: Invalid request data.
+        '401':
+          description: Authentication required.
+        '503':
+          description: LLM provider unavailable.
+  /api/v1/ai/demand-forecast/:
+    post:
+      operationId: api_v1_ai_demand_forecast_create
+      description: Analyzes order history for a NetworkNode and returns an LLM-generated
+        demand forecast narrative for the requested period (week / month / quarter).
+        Intended for franchise operators and operations managers.
+      summary: Demand forecast (AI)
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DemandForecastRequest'
+            examples:
+              ForecastForNode1(month):
+                value:
+                  node_id: 1
+                  period: month
+                summary: Forecast for node 1 (month)
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DemandForecastRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DemandForecastRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemandForecastResponse'
+          description: ''
+        '400':
+          description: Invalid request data.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Employee access required.
+        '404':
+          description: Node not found.
+        '503':
+          description: LLM provider unavailable.
+  /api/v1/ai/generate-product-description/:
+    post:
+      operationId: api_v1_ai_generate_product_description_create
+      description: Generates a full marketing product description from minimal characteristics
+        (name, model, brand, category, specs). Uses the configured LLM provider. Intended
+        for suppliers in the B2B portal to enrich their product listings.
+      summary: Generate product description (AI)
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateProductDescriptionRequest'
+            examples:
+              SmartphoneDescriptionRequest:
+                value:
+                  name: Смартфон XYZ Pro
+                  model: XYZ-2024
+                  brand: TechBrand
+                  category: Смартфоны
+                  characteristics: 6.7" AMOLED, 12GB RAM, 256GB, 5000 mAh, IP68
+                  language: ru
+                summary: Smartphone description request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/GenerateProductDescriptionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/GenerateProductDescriptionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateProductDescriptionResponse'
+          description: ''
+        '400':
+          description: Invalid request data.
+        '401':
+          description: Authentication required.
+        '503':
+          description: LLM provider unavailable.
+  /api/v1/ai/ping/:
+    get:
+      operationId: api_v1_ai_ping_retrieve
+      description: Sends a test 'ping' message to the configured LLM provider, records
+        the interaction, and returns the response with token and latency stats.
+      summary: Ping LLM provider
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: LLM responded successfully.
+        '401':
+          description: Authentication required.
+  /api/v1/ai/shopping-advice/:
+    post:
+      operationId: api_v1_ai_shopping_advice_create
+      description: Analyses the user's wishlist and returns AI-powered buying recommendations.
+        Optionally accepts a budget to prioritise purchases.
+      summary: AI shopping advice
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShoppingAdviceRequest'
+            examples:
+              RequestWithBudget:
+                value:
+                  budget: 15000
+                  extra_context: Хочу сделать себе подарок на день рождения
+                summary: Request with budget
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShoppingAdviceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShoppingAdviceRequest'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShoppingAdviceResponse'
+          description: ''
+        '400':
+          description: Invalid request data.
+        '401':
+          description: Authentication required.
+        '503':
+          description: LLM provider unavailable.
+  /api/v1/analytics/franchise-summary/:
+    get:
+      operationId: api_v1_analytics_franchise_summary_retrieve
+      description: 'Returns aggregated KPIs for every NetworkNode: total revenue,
+        order count, average order value, and top-3 products by quantity. Filter to
+        a single node with ?node_id=<id>.'
+      summary: Franchise performance summary
+      parameters:
+      - in: query
+        name: node_id
+        schema:
+          type: integer
+        description: Filter results to a single NetworkNode by ID.
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: List of node KPI objects.
+        '401':
+          description: Authentication required.
+        '403':
+          description: Employee access required.
+  /api/v1/b2b/me/access/:
+    get:
+      operationId: api_v1_b2b_me_access_retrieve
+      description: |-
+        Статус корпоративного доступа текущего пользователя.
+
+        GET /api/v1/b2b/me/access/
+        Возвращает информацию об организации и статус корпоративного доступа.
+      summary: Check corporate AI access for current user
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Corporate access status.
+        '401':
+          description: Authentication required.
+  /api/v1/b2b/organizations/{org_id}/invite/:
+    post:
+      operationId: api_v1_b2b_organizations_invite_create
+      description: |-
+        Пригласить сотрудника в организацию по email.
+
+        POST /api/v1/b2b/organizations/{org_id}/invite/
+
+        Доступ:
+        - is_staff / EMPLOYEE / ADMIN — могут приглашать в любую организацию.
+        - B2B-пользователь — может приглашать только в свою организацию (org_id должен совпадать).
+
+        Если пользователь с таким email уже существует — мгновенно привязывается к организации
+        (UserProfile.organization) и помечается как B2B, инвайт сразу принимается.
+        Если нет — создаётся pending-инвайт (accepted=False), который принимается при регистрации.
+      summary: Invite employee to organization
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrgInviteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrgInviteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrgInviteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgInviteResponse'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgInviteResponse'
+          description: ''
+        '400':
+          description: Validation error.
+        '403':
+          description: Access denied.
+        '404':
+          description: Organization not found.
+  /api/v1/b2b/organizations/{org_id}/members/:
+    get:
+      operationId: api_v1_b2b_organizations_members_retrieve
+      description: |-
+        Список сотрудников организации с их статусом доступа.
+
+        GET /api/v1/b2b/organizations/{org_id}/members/
+        Включает pending-приглашения и активных членов.
+      summary: List B2B organization members
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Members list with pending invites.
+        '403':
+          description: Access denied.
+        '404':
+          description: Organization not found.
+  /api/v1/b2b/organizations/{org_id}/stats/:
+    get:
+      operationId: api_v1_b2b_organizations_stats_retrieve
+      description: |-
+        Статистика использования AI Shop сотрудниками организации.
+
+        GET /api/v1/b2b/organizations/{org_id}/stats/
+      summary: Organization AI usage stats
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: AI usage statistics for organization members.
+        '403':
+          description: Access denied.
+        '404':
+          description: Organization not found.
+  /api/v1/categories/:
+    get:
+      operationId: api_v1_categories_list
+      description: Returns a list of all product categories. Supports filtering by
+        name and parent category.
+      summary: List categories
+      parameters:
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: Название
+      - in: query
+        name: parent
+        schema:
+          type: integer
+        description: Родительская категория (id)
+      - in: query
+        name: root_only
+        schema:
+          type: boolean
+        description: Только корневые категории
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+              examples:
+                CategoryListResponse:
+                  value:
+                  - - id: 1
+                      name: Смартфоны
+                      slug: smartfony
+                      description: Мобильные телефоны
+                      parent: null
+                      children_count: 2
+                    - id: 2
+                      name: Android
+                      slug: android
+                      description: Смартфоны на Android
+                      parent: 1
+                      children_count: 0
+                  summary: Category list response
+          description: ''
+    post:
+      operationId: api_v1_categories_create
+      description: Creates a new product category. Optionally nested under a parent
+        category.
+      summary: Create category
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+            examples:
+              CreateCategoryRequest:
+                value:
+                  name: Ноутбуки
+                  description: Портативные компьютеры
+                  parent: null
+                summary: Create category request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+              examples:
+                CreateCategoryResponse:
+                  value:
+                    id: 5
+                    name: Ноутбуки
+                    slug: noutbuki
+                    description: Портативные компьютеры
+                    parent: null
+                    children_count: 0
+                  summary: Create category response
+          description: ''
+  /api/v1/categories/{id}/:
+    get:
+      operationId: api_v1_categories_retrieve
+      description: Returns details of a single category including its child count.
+      summary: Get category
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категория.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    put:
+      operationId: api_v1_categories_update
+      description: Fully replaces a category record.
+      summary: Update category
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категория.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Category'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Category'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    patch:
+      operationId: api_v1_categories_partial_update
+      description: Updates one or more fields of a category without replacing the
+        whole record.
+      summary: Partially update category
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категория.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategory'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+    delete:
+      operationId: api_v1_categories_destroy
+      description: Permanently removes a category. Categories that have child categories
+        cannot be deleted.
+      summary: Delete category
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Категория.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/inventory/:
+    get:
+      operationId: api_v1_inventory_list
+      description: Returns a list of inventory records showing current stock levels
+        for each product at each network node. Supports filtering by node and product.
+      summary: List inventory records
+      parameters:
+      - in: query
+        name: low_stock
+        schema:
+          type: boolean
+        description: Только с низким остатком
+      - in: query
+        name: node
+        schema:
+          type: integer
+        description: Узел сети (id)
+      - in: query
+        name: product
+        schema:
+          type: integer
+        description: Продукт (id)
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Inventory'
+              examples:
+                InventoryListResponse:
+                  value:
+                  - - id: 1
+                      node: 2
+                      node_name: Магазин Центральный
+                      product: 1
+                      product_name: iPhone 15 Pro
+                      quantity: 15
+                      min_stock_level: 5
+                      is_low_stock: false
+                    - id: 2
+                      node: 2
+                      node_name: Магазин Центральный
+                      product: 2
+                      product_name: Samsung Galaxy S24
+                      quantity: 3
+                      min_stock_level: 5
+                      is_low_stock: true
+                  summary: Inventory list response
+          description: ''
+    post:
+      operationId: api_v1_inventory_create
+      description: Creates a new inventory entry linking a product to a network node
+        with an initial stock quantity.
+      summary: Create inventory record
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inventory'
+            examples:
+              CreateInventoryRecord:
+                value:
+                  node: 3
+                  product: 5
+                  quantity: 50
+                  min_stock_level: 10
+                summary: Create inventory record
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Inventory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Inventory'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inventory'
+          description: ''
+  /api/v1/inventory/{id}/:
+    get:
+      operationId: api_v1_inventory_retrieve
+      description: Returns current stock details for a specific product at a specific
+        network node.
+      summary: Get inventory record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Остаток на складе.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inventory'
+          description: ''
+    put:
+      operationId: api_v1_inventory_update
+      description: Fully replaces an inventory record (e.g. to correct stock quantity).
+      summary: Update inventory record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Остаток на складе.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inventory'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Inventory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Inventory'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inventory'
+          description: ''
+    patch:
+      operationId: api_v1_inventory_partial_update
+      description: Updates one or more fields of an inventory record without replacing
+        the whole record.
+      summary: Partially update inventory record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Остаток на складе.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedInventory'
+            examples:
+              AdjustStockLevel:
+                value:
+                  quantity: 42
+                summary: Adjust stock level
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedInventory'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedInventory'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Inventory'
+          description: ''
+    delete:
+      operationId: api_v1_inventory_destroy
+      description: Permanently removes an inventory record from a network node.
+      summary: Delete inventory record
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Остаток на складе.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/me/:
+    get:
+      operationId: api_v1_me_retrieve
+      description: Returns the profile of the currently authenticated user.
+      summary: Get my profile
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileMe'
+          description: ''
+    patch:
+      operationId: api_v1_me_partial_update
+      description: Partially updates the authenticated user's profile (phone, first_name,
+        last_name).
+      summary: Update my profile
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileMe'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileMe'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileMe'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileMe'
+          description: ''
+    delete:
+      operationId: api_v1_me_destroy
+      description: Marks the account for deletion (GDPR / 152-ФЗ). Personal data will
+        be removed within 30 days.
+      summary: Request account deletion
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Deletion request accepted.
+  /api/v1/me/consent/:
+    post:
+      operationId: api_v1_me_consent_create
+      description: Records the user's consent to personal data processing under 152-ФЗ.
+        Stores the current timestamp as consent_date on the user's profile.
+      summary: Accept data processing consent
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Consent recorded successfully.
+  /api/v1/me/login-history/:
+    get:
+      operationId: api_v1_me_login_history_list
+      description: Returns a paginated log of all login attempts for the currently
+        authenticated user, sorted from newest to oldest. Includes IP address, user
+        agent, timestamp, and outcome.
+      summary: Get my login history
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoginAudit'
+          description: ''
+  /api/v1/me/orders/:
+    get:
+      operationId: api_v1_me_orders_list
+      description: Returns a list of all orders placed by the currently authenticated
+        user.
+      summary: List my orders
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderMini'
+          description: ''
+  /api/v1/me/returns/:
+    get:
+      operationId: api_v1_me_returns_list
+      description: Returns a list of all return requests submitted by the currently
+        authenticated user.
+      summary: List my return requests
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReturnRequestMini'
+          description: ''
+  /api/v1/network-nodes/:
+    get:
+      operationId: api_v1_network_nodes_list
+      description: Returns a list of all nodes in the retail network (factories, retail
+        networks, individual entrepreneurs). Supports filtering by node type, city,
+        country, and supplier.
+      summary: List network nodes
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+        description: Город
+      - in: query
+        name: country
+        schema:
+          type: string
+        description: Страна
+      - in: query
+        name: node_type
+        schema:
+          type: string
+        description: Тип узла
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NetworkNode'
+              examples:
+                NetworkNodeListResponse:
+                  value:
+                  - - id: 1
+                      name: TechFactory LLC
+                      node_type: FACTORY
+                      hierarchy_level: 0
+                      supplier: null
+                      supplier_name: null
+                      debt: '0.00'
+                      email: factory@techfactory.ru
+                      country: Россия
+                      city: Москва
+                      street: Заводская
+                      house_number: '1'
+                      products: []
+                      created_at: '2024-01-01T00:00:00Z'
+                    - id: 2
+                      name: Розничная сеть Северо-Запад
+                      node_type: RETAIL_NETWORK
+                      hierarchy_level: 1
+                      supplier: 1
+                      supplier_name: TechFactory LLC
+                      debt: '15000.00'
+                      email: retail@nw.ru
+                      country: Россия
+                      city: Санкт-Петербург
+                      street: Невский проспект
+                      house_number: '100'
+                      products: []
+                      created_at: '2024-01-15T00:00:00Z'
+                  summary: Network node list response
+          description: ''
+    post:
+      operationId: api_v1_network_nodes_create
+      description: 'Creates a new node in the supply chain network. Valid node types:
+        FACTORY, RETAIL_NETWORK, INDIVIDUAL_ENTREPRENEUR. Factories (node_type=FACTORY)
+        cannot have a supplier. All other node types require a supplier to be specified.'
+      summary: Create network node
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+            examples:
+              CreateRetailNetworkNode:
+                value:
+                  name: Розничная сеть Урал
+                  node_type: RETAIL_NETWORK
+                  supplier: 1
+                  email: ural@retail.ru
+                  country: Россия
+                  city: Екатеринбург
+                  street: Ленина
+                  house_number: '10'
+                summary: Create retail network node
+              CreateFactoryNode:
+                value:
+                  name: Новый завод
+                  node_type: FACTORY
+                  supplier: null
+                  email: plant@factory.ru
+                  country: Россия
+                  city: Калуга
+                  street: Производственная
+                  house_number: '5'
+                summary: Create factory node
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+          description: ''
+  /api/v1/network-nodes/{id}/:
+    get:
+      operationId: api_v1_network_nodes_retrieve
+      description: Returns full details of a single network node including its supplier
+        name and associated products.
+      summary: Get network node
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Звено сети.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkNode'
+          description: ''
+    put:
+      operationId: api_v1_network_nodes_update
+      description: Fully replaces a network node record.
+      summary: Update network node
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Звено сети.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+          description: ''
+    patch:
+      operationId: api_v1_network_nodes_partial_update
+      description: Updates one or more fields of a network node without replacing
+        the whole record.
+      summary: Partially update network node
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Звено сети.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNetworkNodeCreateUpdate'
+            examples:
+              ChangeCityOnly:
+                value:
+                  city: Новосибирск
+                summary: Change city only
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNetworkNodeCreateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNetworkNodeCreateUpdate'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkNodeCreateUpdate'
+          description: ''
+    delete:
+      operationId: api_v1_network_nodes_destroy
+      description: Permanently removes a network node from the supply chain.
+      summary: Delete network node
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Звено сети.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/orders/:
+    get:
+      operationId: api_v1_orders_list
+      description: Returns a list of all orders. Supports filtering by seller node,
+        buyer, status, and date range.
+      summary: List orders
+      parameters:
+      - in: query
+        name: buyer
+        schema:
+          type: integer
+        description: Покупатель (id)
+      - in: query
+        name: created_after
+        schema:
+          type: string
+          format: date
+        description: Создан после
+      - in: query
+        name: created_before
+        schema:
+          type: string
+          format: date
+        description: Создан до
+      - in: query
+        name: seller_node
+        schema:
+          type: integer
+        description: Узел-продавец (id)
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Статус
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+              examples:
+                OrderListResponse:
+                  value:
+                  - - id: 1
+                      buyer: 3
+                      seller_node: 2
+                      seller_node_name: Розничная сеть Центр
+                      status: CONFIRMED
+                      status_display: Подтверждён
+                      total_amount: '99990.00'
+                      currency: RUB
+                      note: ''
+                      items:
+                      - id: 1
+                        product: 1
+                        product_name: iPhone 15 Pro
+                        quantity: 1
+                        unit_price: '99990.00'
+                        line_total: '99990.00'
+                      created_at: '2024-03-01T10:00:00Z'
+                      updated_at: '2024-03-01T10:05:00Z'
+                  summary: Order list response
+          description: ''
+    post:
+      operationId: api_v1_orders_create
+      description: Creates a new order header record. The seller_node must be a valid
+        network node and the buyer must be a registered user. Order line items (OrderItem)
+        are not included in this request and must be added through the admin interface.
+      summary: Create order
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderWrite'
+            examples:
+              CreateOrderRequest:
+                value:
+                  seller_node: 2
+                  buyer: 3
+                  status: PENDING
+                  total_amount: '99990.00'
+                  currency: RUB
+                  note: Срочный заказ
+                summary: Create order request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderWrite'
+          description: ''
+  /api/v1/orders/{id}/:
+    get:
+      operationId: api_v1_orders_retrieve
+      description: Returns full details of a single order including all line items
+        and buyer info.
+      summary: Get order
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заказ.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: ''
+    put:
+      operationId: api_v1_orders_update
+      description: 'Fully replaces an order header record. Accepted fields: seller_node,
+        buyer, status, total_amount, currency, note.'
+      summary: Update order
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заказ.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OrderWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OrderWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderWrite'
+          description: ''
+    patch:
+      operationId: api_v1_orders_partial_update
+      description: Updates one or more fields of an order without replacing the whole
+        record.
+      summary: Partially update order
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заказ.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrderWrite'
+            examples:
+              UpdateOrderStatus:
+                value:
+                  status: SHIPPED
+                summary: Update order status
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrderWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrderWrite'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderWrite'
+          description: ''
+    delete:
+      operationId: api_v1_orders_destroy
+      description: Permanently removes an order and all its line items.
+      summary: Delete order
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заказ.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/organizations/:
+    get:
+      operationId: api_v1_organizations_list
+      description: Returns a list of B2B organizations. Employees and admins see all
+        organizations; B2B users see only their own organization.
+      summary: List organizations
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organization'
+          description: ''
+    post:
+      operationId: api_v1_organizations_create
+      description: Creates a new B2B organization. Requires employee or admin access.
+      summary: Create organization
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/v1/organizations/{org_id}/members/:
+    get:
+      operationId: api_v1_organizations_members_retrieve
+      description: Returns employees with access to AI Shop for a given organization.
+        Employees and admins can see any org; B2B users only see their own.
+      summary: List organization members
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgMembersResponse'
+          description: ''
+        '403':
+          description: Access denied.
+        '404':
+          description: Organization not found.
+  /api/v1/organizations/{id}/:
+    get:
+      operationId: api_v1_organizations_retrieve
+      description: Returns details of a single B2B organization. B2B users can only
+        retrieve their own organization.
+      summary: Get organization
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Организация.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    put:
+      operationId: api_v1_organizations_update
+      description: Fully replaces an organization record. Requires employee or admin
+        access.
+      summary: Update organization
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Организация.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Organization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Organization'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: api_v1_organizations_partial_update
+      description: Updates one or more fields of an organization without replacing
+        the whole record. Requires employee or admin access.
+      summary: Partially update organization
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Организация.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOrganization'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    delete:
+      operationId: api_v1_organizations_destroy
+      description: Permanently removes a B2B organization. Requires employee or admin
+        access.
+      summary: Delete organization
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Организация.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/products/:
+    get:
+      operationId: api_v1_products_list
+      description: Returns a list of products. Supports filtering by category, brand,
+        price range, network node, and stock availability.
+      summary: List products
+      parameters:
+      - in: query
+        name: brand
+        schema:
+          type: string
+        description: Бренд
+      - in: query
+        name: category
+        schema:
+          type: integer
+        description: Категория (id)
+      - in: query
+        name: in_stock
+        schema:
+          type: boolean
+        description: Только в наличии
+      - in: query
+        name: name
+        schema:
+          type: string
+        description: Название
+      - in: query
+        name: network_node
+        schema:
+          type: integer
+        description: Узел сети (id)
+      - in: query
+        name: price_max
+        schema:
+          type: number
+        description: Цена до
+      - in: query
+        name: price_min
+        schema:
+          type: number
+        description: Цена от
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+              examples:
+                ProductListResponse:
+                  value:
+                  - - id: 1
+                      name: iPhone 15 Pro
+                      model: A3292
+                      sku: APL-IP15P-256
+                      brand: Apple
+                      category: 1
+                      category_name: Смартфоны
+                      description: Флагманский смартфон Apple
+                      price: '99990.00'
+                      currency: RUB
+                      price_display: 99990.00 ₽
+                      stock: 15
+                      image_url: https://example.com/iphone15pro.jpg
+                      release_date: '2023-09-22'
+                      network_node: 2
+                  summary: Product list response
+          description: ''
+    post:
+      operationId: api_v1_products_create
+      description: Creates a new product. Category is required on creation.
+      summary: Create product
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductWrite'
+            examples:
+              CreateProductRequest:
+                value:
+                  name: Samsung Galaxy S24
+                  model: SM-S921B
+                  sku: SAM-GS24-128
+                  brand: Samsung
+                  category: 1
+                  description: Флагманский смартфон Samsung
+                  price: '79990.00'
+                  currency: RUB
+                  stock: 20
+                  network_node: 2
+                summary: Create product request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductWrite'
+          description: ''
+  /api/v1/products/{id}/:
+    get:
+      operationId: api_v1_products_retrieve
+      description: Returns full details of a single product including formatted price
+        and category name.
+      summary: Get product
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Продукт.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+    put:
+      operationId: api_v1_products_update
+      description: Fully replaces a product record.
+      summary: Update product
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Продукт.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductWrite'
+          description: ''
+    patch:
+      operationId: api_v1_products_partial_update
+      description: Updates one or more fields of a product. Category is optional on
+        partial update.
+      summary: Partially update product
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Продукт.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductWrite'
+            examples:
+              UpdateStockOnly:
+                value:
+                  stock: 50
+                summary: Update stock only
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductWrite'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductWrite'
+          description: ''
+    delete:
+      operationId: api_v1_products_destroy
+      description: Permanently removes a product from the catalogue.
+      summary: Delete product
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Продукт.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/return-requests/:
+    get:
+      operationId: api_v1_return_requests_list
+      description: 'Returns a list of all return requests. Supports filtering by product,
+        node, buyer, order, and status. Valid reason values: DEFECT, NOT_AS_DESCRIBED,
+        CHANGED_MIND, WARRANTY, OTHER.'
+      summary: List return requests
+      parameters:
+      - in: query
+        name: node
+        schema:
+          type: integer
+        description: Узел сети (id)
+      - in: query
+        name: product
+        schema:
+          type: integer
+        description: Продукт (id)
+      - in: query
+        name: reason
+        schema:
+          type: string
+        description: Причина
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Статус
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReturnRequest'
+              examples:
+                ReturnRequestListResponse:
+                  value:
+                  - - id: 1
+                      order: 1
+                      product: 1
+                      product_name: iPhone 15 Pro
+                      buyer: 3
+                      node: 2
+                      reason: DEFECT
+                      reason_display: Брак / заводской дефект
+                      status: PENDING
+                      status_display: На рассмотрении
+                      description: Экран перестал работать через 3 дня.
+                      resolution_note: ''
+                      created_at: '2024-03-05T09:00:00Z'
+                      updated_at: '2024-03-05T09:00:00Z'
+                  summary: Return request list response
+          description: ''
+    post:
+      operationId: api_v1_return_requests_create
+      description: 'Opens a new return request for a purchased product. The request
+        must reference a valid order and product. Valid reason values: DEFECT, NOT_AS_DESCRIBED,
+        CHANGED_MIND, WARRANTY, OTHER.'
+      summary: Create return request
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestWrite'
+            examples:
+              CreateReturnRequest:
+                value:
+                  order: 1
+                  product: 1
+                  buyer: 3
+                  node: 2
+                  reason: DEFECT
+                  description: Устройство не включается.
+                summary: Create return request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnRequestWrite'
+          description: ''
+  /api/v1/return-requests/{id}/:
+    get:
+      operationId: api_v1_return_requests_retrieve
+      description: Returns details of a single return request including related order
+        and product info.
+      summary: Get return request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на возврат.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnRequest'
+          description: ''
+    put:
+      operationId: api_v1_return_requests_update
+      description: Fully replaces a return request record.
+      summary: Update return request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на возврат.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReturnRequestWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnRequestWrite'
+          description: ''
+    patch:
+      operationId: api_v1_return_requests_partial_update
+      description: Updates one or more fields of a return request (e.g. change status
+        to APPROVED).
+      summary: Partially update return request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на возврат.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedReturnRequestWrite'
+            examples:
+              ApproveReturnRequest:
+                value:
+                  status: APPROVED
+                  resolution_note: Замена одобрена.
+                summary: Approve return request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedReturnRequestWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedReturnRequestWrite'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnRequestWrite'
+          description: ''
+    delete:
+      operationId: api_v1_return_requests_destroy
+      description: Permanently removes a return request.
+      summary: Delete return request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на возврат.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/rfq/:
+    get:
+      operationId: api_v1_rfq_list
+      description: Returns RFQs visible to the current user. Buyers see their own
+        RFQs; suppliers (node staff) see incoming RFQs for their node; admins see
+        all. Requires EMPLOYEE, B2B, or admin role.
+      summary: List RFQs
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RFQ'
+          description: ''
+    post:
+      operationId: api_v1_rfq_create
+      description: 'Creates a new request for quotation (RFQ) with optional line items.
+        Requires B2B, EMPLOYEE, or admin role. B2B users: buyer_org is automatically
+        set to their own organisation.'
+      summary: Create RFQ
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RFQWrite'
+            examples:
+              CreateRFQRequest:
+                value:
+                  supplier_node: 1
+                  buyer_org: 2
+                  status: DRAFT
+                  note: Срочная поставка
+                  items:
+                  - product: 1
+                    quantity: 10
+                    unit_price: '5000.00'
+                summary: Create RFQ request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RFQWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RFQWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RFQ'
+          description: ''
+  /api/v1/rfq/{id}/:
+    get:
+      operationId: api_v1_rfq_retrieve
+      description: Returns full details of a single RFQ including all line items.
+      summary: Get RFQ
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на поставку (RFQ).
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RFQ'
+          description: ''
+    put:
+      operationId: api_v1_rfq_update
+      description: Fully replaces an RFQ. Only allowed in DRAFT status.
+      summary: Update RFQ
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на поставку (RFQ).
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RFQWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RFQWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RFQWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RFQ'
+          description: ''
+    patch:
+      operationId: api_v1_rfq_partial_update
+      description: Updates one or more fields of an RFQ. Only allowed in DRAFT status.
+      summary: Partially update RFQ
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на поставку (RFQ).
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRFQWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRFQWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRFQWrite'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RFQ'
+          description: ''
+    delete:
+      operationId: api_v1_rfq_destroy
+      description: Permanently removes an RFQ. Only allowed in DRAFT or CANCELLED
+        status.
+      summary: Delete RFQ
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на поставку (RFQ).
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/rfq/{id}/set-status/:
+    post:
+      operationId: api_v1_rfq_set_status_create
+      description: |-
+        Changes the status of an RFQ. Role-based allowed transitions:
+        - Buyer (B2B): DRAFT → SUBMITTED, CANCELLED; SUBMITTED → CANCELLED
+        - Supplier (EMPLOYEE): SUBMITTED → ACCEPTED, REJECTED, CANCELLED
+        - Admin: DRAFT → SUBMITTED, CANCELLED; SUBMITTED → ACCEPTED, REJECTED, CANCELLED
+      summary: Set RFQ status
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Заявка на поставку (RFQ).
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RFQStatusUpdate'
+            examples:
+              SupplierAccepts:
+                value:
+                  status: ACCEPTED
+                  supplier_note: Принимаем, доставка через 3 дня.
+                summary: Supplier accepts
+              BuyerSubmits:
+                value:
+                  status: SUBMITTED
+                summary: Buyer submits
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RFQStatusUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RFQStatusUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RFQ'
+          description: ''
+        '400':
+          description: Invalid transition or data.
+  /api/v1/shop/categories/:
+    get:
+      operationId: api_v1_shop_categories_list
+      description: Returns all product categories for the shop catalogue.
+      summary: List shop categories
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/shop/checkout/:
+    post:
+      operationId: api_v1_shop_checkout_create
+      description: Creates a new Order with OrderItems in a single transaction. buyer
+        = request.user, seller_node = first item's product node, status = PENDING.
+        total_amount is recalculated from current Product.price on the server.
+      summary: Checkout shop cart
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            examples:
+              CheckoutRequest:
+                value:
+                  items:
+                  - product_id: 1
+                    quantity: 1
+                  - product_id: 4
+                    quantity: 2
+                  note: Самовывоз из ТЦ Метрополис
+                summary: Checkout request
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutOrder'
+          description: ''
+        '400':
+          description: Invalid cart payload.
+        '401':
+          description: Authentication required.
+  /api/v1/shop/orders/:
+    get:
+      operationId: api_v1_shop_orders_list
+      description: Returns shop orders placed by the authenticated user, newest first.
+      summary: List my shop orders
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CheckoutOrder'
+          description: ''
+  /api/v1/shop/products/:
+    get:
+      operationId: api_v1_shop_products_list
+      description: Returns paginated catalogue of products. Supports filter by category
+        (id), text search by name/brand, and in_stock flag.
+      summary: List shop products
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/shop/products/{id}/:
+    get:
+      operationId: api_v1_shop_products_retrieve
+      description: Returns full product card for the shop.
+      summary: Get shop product
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '404':
+          description: Product not found.
+  /api/v1/stock-movements/:
+    get:
+      operationId: api_v1_stock_movements_list
+      description: Returns a read-only log of all stock movements (receipts, sales,
+        adjustments, returns). Use this endpoint to audit inventory changes over time.
+      summary: List stock movements
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StockMovement'
+              examples:
+                StockMovementListResponse:
+                  value:
+                  - - id: 1
+                      inventory: 1
+                      movement_type: IN
+                      quantity: 50
+                      note: Поступление со склада поставщика
+                      order_item: null
+                      created_at: '2024-02-10T14:00:00Z'
+                    - id: 2
+                      inventory: 1
+                      movement_type: OUT
+                      quantity: -1
+                      note: 'Продажа по заказу #1'
+                      order_item: 1
+                      created_at: '2024-03-01T10:30:00Z'
+                  summary: Stock movement list response
+          description: ''
+  /api/v1/stock-movements/{id}/:
+    get:
+      operationId: api_v1_stock_movements_retrieve
+      description: Returns details of a single stock movement entry.
+      summary: Get stock movement
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Движение товара.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+  /api/v1/supplier-catalog/:
+    get:
+      operationId: api_v1_supplier_catalog_list
+      description: Public catalogue of products available from suppliers (NetworkNode).
+        Returns all products with stock > 0 from all nodes. No authentication required.
+      summary: Supplier catalog
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/supplier-catalog/{id}/:
+    get:
+      operationId: api_v1_supplier_catalog_retrieve
+      description: Returns full details of a single product from the supplier catalog.
+      summary: Supplier catalog product detail
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Продукт.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+  /api/v1/wishlist/:
+    get:
+      operationId: api_v1_wishlist_retrieve
+      description: Returns the current user's wishlist with all items. Creates one
+        automatically if it doesn't exist.
+      summary: Get my wishlist
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Wishlist'
+          description: ''
+  /api/v1/wishlist/items/:
+    get:
+      operationId: api_v1_wishlist_items_list
+      description: Returns all items in the current user's wishlist.
+      summary: List wishlist items
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WishlistItem'
+          description: ''
+    post:
+      operationId: api_v1_wishlist_items_create
+      description: Adds a new item to the current user's wishlist.
+      summary: Add item to wishlist
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WishlistItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WishlistItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WishlistItem'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistItem'
+          description: ''
+  /api/v1/wishlist/items/{id}/:
+    get:
+      operationId: api_v1_wishlist_items_retrieve
+      description: |-
+        CRUD для позиций вишлиста текущего пользователя.
+
+        POST   /api/v1/wishlist/items/        — добавить товар
+        GET    /api/v1/wishlist/items/{id}/   — получить товар
+        PATCH  /api/v1/wishlist/items/{id}/   — обновить товар
+        DELETE /api/v1/wishlist/items/{id}/   — удалить товар
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар в вишлисте.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistItem'
+          description: ''
+    patch:
+      operationId: api_v1_wishlist_items_partial_update
+      description: Partially updates a wishlist item (name, price, priority, status,
+        notes).
+      summary: Update wishlist item
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар в вишлисте.
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWishlistItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWishlistItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWishlistItem'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistItem'
+          description: ''
+    delete:
+      operationId: api_v1_wishlist_items_destroy
+      description: Removes an item from the wishlist.
+      summary: Delete wishlist item
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this Товар в вишлисте.
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: Deleted.
+  /auth/2fa/disable/:
+    post:
+      operationId: auth_2fa_disable_create
+      description: Disables 2FA for the authenticated user. Requires the current TOTP
+        code to confirm identity before disabling. All TOTP devices associated with
+        the account will be removed.
+      summary: Disable two-factor authentication
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorDisable'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwoFactorDisable'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TwoFactorDisable'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: 2FA disabled successfully.
+        '400':
+          description: Invalid TOTP code or 2FA not active on this account.
+  /auth/2fa/setup/:
+    post:
+      operationId: auth_2fa_setup_create
+      description: Creates (or returns an existing unconfirmed) TOTP device for the
+        authenticated user. Returns an otpauth:// URI to be scanned with an authenticator
+        app (e.g. Google Authenticator). After scanning, confirm the setup by calling
+        POST /auth/2fa/verify/ with the displayed code.
+      summary: Set up two-factor authentication
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: TOTP device created. Returns otpauth_url for QR code scanning.
+  /auth/2fa/verify/:
+    post:
+      operationId: auth_2fa_verify_create
+      description: Accepts a 6-digit TOTP code, verifies it against the pending unconfirmed
+        device, and activates 2FA for the user. Must be called after POST /auth/2fa/setup/.
+      summary: Verify and activate two-factor authentication
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TwoFactorVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TwoFactorVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TwoFactorVerify'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: 2FA activated successfully.
+        '400':
+          description: Invalid TOTP code or no pending device.
+  /auth/login/:
+    post:
+      operationId: auth_login_create
+      description: |-
+        POST /auth/login/  (переопределяет стандартный dj-rest-auth LoginView)
+
+        Логика 2FA-challenge выполняется ДО `self.login()` (т.е. до создания сессии и выдачи JWT),
+        чтобы исключить bypass через сессионный логин (SESSION_LOGIN=True).
+
+        Порядок проверок:
+        1. Credentials (email + password) — стандартная сериализатор-валидация.
+        2. B2B/EMPLOYEE без two_factor_enabled → требует настройки 2FA
+           (200 + {requires_2fa_setup: true}, без JWT/сессии).
+        3. Пользователь с two_factor_enabled=True:
+           a) Без totp_code → 200 + {requires_2fa: true}, без JWT/сессии.
+           b) С неверным totp_code → 400, без JWT/сессии.
+           c) С верным totp_code → JWT-ответ + сессия.
+        4. CUSTOMER без 2FA → стандартный JWT-ответ.
+
+        Дополнительно:
+        - Каждая попытка входа (успех/отказ) пишется в LoginAudit.
+        - После успешного входа старейшие refresh-токены блэклистируются,
+          если их количество превышает MAX_ACTIVE_SESSIONS.
+        - Запросы лимитируются scope "login" (env: THROTTLE_LOGIN, по умолчанию 10/hour).
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+          description: ''
+  /auth/logout/:
+    post:
+      operationId: auth_logout_create
+      description: Blacklists the provided JWT refresh token so it can no longer be
+        used to obtain new access tokens. Also terminates the Django session if one
+        exists. The token must belong to the currently authenticated user.
+      summary: Logout
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '205':
+          description: Successfully logged out.
+        '400':
+          description: Invalid or missing refresh token.
+  /auth/password/change/:
+    post:
+      operationId: auth_password_change_create
+      description: Changes the user's password. On success, all outstanding JWT refresh
+        tokens for the user are blacklisted, so stolen tokens can no longer be used
+        after a password change.
+      summary: Password change (revokes all tokens)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordChange'
+          description: ''
+  /auth/password/reset/:
+    post:
+      operationId: auth_password_reset_create
+      description: |-
+        POST /auth/password/reset/
+
+        Identical to dj-rest-auth PasswordResetView but with the "login"
+        throttle scope applied to guard against enumeration / flooding attacks.
+
+        Публичный endpoint: оставляем только JWTAuthentication, чтобы случайная
+        Django-сессия (например, открытая /admin/) не триггерила CSRF-проверку
+        SessionAuthentication → 403.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordReset'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordReset'
+          description: ''
+  /auth/password/reset/confirm/:
+    post:
+      operationId: auth_password_reset_confirm_create
+      description: Completes the password reset flow using the uid and token from
+        the reset email link. On success, all outstanding JWT refresh tokens for the
+        user are blacklisted.
+      summary: Password reset confirm (revokes all tokens)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirm'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordResetConfirm'
+          description: ''
+  /auth/registration/:
+    post:
+      operationId: auth_registration_create
+      description: |-
+        POST /auth/registration/
+
+        Identical to dj-rest-auth RegisterView but with the "registration"
+        throttle scope applied to prevent registration flooding.
+
+        Публичный endpoint: оставляем только JWTAuthentication, чтобы случайная
+        Django-сессия (например, открытая /admin/) не триггерила CSRF-проверку
+        SessionAuthentication → 403.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailOnlyRegister'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailOnlyRegister'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailOnlyRegister'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailOnlyRegister'
+          description: ''
+  /auth/registration/resend-email/:
+    post:
+      operationId: auth_registration_resend_email_create
+      description: |-
+        Resends another email to an unverified email.
+
+        Accepts the following POST parameter: email.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendEmailVerification'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResendEmailVerification'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResendEmailVerification'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestAuthDetail'
+          description: ''
+  /auth/registration/verify-email/:
+    post:
+      operationId: auth_registration_verify_email_create
+      description: |-
+        Verifies the email associated with the provided key.
+
+        Accepts the following POST parameter: key.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifyEmail'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VerifyEmail'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VerifyEmail'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestAuthDetail'
+          description: ''
+  /auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /auth/token/verify/:
+    post:
+      operationId: auth_token_verify_create
+      description: |-
+        Takes a token and indicates if it is valid.  This view provides no
+        information about a token's fitness for a particular use.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenVerify'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenVerify'
+          description: ''
+  /auth/user/:
+    get:
+      operationId: auth_user_retrieve
+      description: |-
+        Reads and updates UserModel fields
+        Accepts GET, PUT, PATCH methods.
+
+        Default accepted fields: username, first_name, last_name
+        Default display fields: pk, username, email, first_name, last_name
+        Read-only fields: pk, email
+
+        Returns UserModel fields.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetails'
+          description: ''
+    put:
+      operationId: auth_user_update
+      description: |-
+        Reads and updates UserModel fields
+        Accepts GET, PUT, PATCH methods.
+
+        Default accepted fields: username, first_name, last_name
+        Default display fields: pk, username, email, first_name, last_name
+        Read-only fields: pk, email
+
+        Returns UserModel fields.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDetails'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserDetails'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserDetails'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetails'
+          description: ''
+    patch:
+      operationId: auth_user_partial_update
+      description: |-
+        Reads and updates UserModel fields
+        Accepts GET, PUT, PATCH methods.
+
+        Default accepted fields: username, first_name, last_name
+        Default display fields: pk, username, email, first_name, last_name
+        Read-only fields: pk, email
+
+        Returns UserModel fields.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserDetails'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserDetails'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserDetails'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetails'
+          description: ''
+components:
+  schemas:
+    AccountTypeEnum:
+      enum:
+      - CUSTOMER
+      - B2B
+      - EMPLOYEE
+      - ADMIN
+      type: string
+      description: |-
+        * `CUSTOMER` - Покупатель
+        * `B2B` - B2B-клиент
+        * `EMPLOYEE` - Сотрудник
+        * `ADMIN` - Администратор
+    Category:
+      type: object
+      description: Сериализатор для модели Category.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 200
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Описание
+        parent:
+          type: integer
+          nullable: true
+          title: Родительская категория
+        children_count:
+          type: integer
+          readOnly: true
+      required:
+      - children_count
+      - id
+      - name
+      - slug
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Сообщение пользователя (до 2000 символов)
+          maxLength: 2000
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryMessage'
+          description: История диалога (до 20 сообщений)
+          maxItems: 20
+      required:
+      - message
+    ChatResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        provider:
+          type: string
+        latency_ms:
+          type: integer
+      required:
+      - latency_ms
+      - provider
+      - reply
+    CheckoutItem:
+      type: object
+      description: Одна позиция в запросе на checkout.
+      properties:
+        product_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          minimum: 1
+      required:
+      - product_id
+      - quantity
+    CheckoutOrder:
+      type: object
+      description: Сериализатор заказа для ответа checkout / my-orders.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        buyer:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Покупатель
+        seller_node:
+          type: integer
+          readOnly: true
+          title: Узел-продавец
+        seller_node_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Сумма заказа
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          readOnly: true
+          title: Валюта
+        note:
+          type: string
+          readOnly: true
+          title: Примечание
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - buyer
+      - created_at
+      - currency
+      - id
+      - items
+      - note
+      - seller_node
+      - seller_node_name
+      - status
+      - status_display
+      - total_amount
+      - updated_at
+    CheckoutRequest:
+      type: object
+      description: Запрос на оформление заказа из корзины.
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutItem'
+          maxItems: 100
+          minItems: 1
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - items
+    CurrencyEnum:
+      enum:
+      - RUB
+      - USD
+      - EUR
+      type: string
+      description: |-
+        * `RUB` - Рубль ₽
+        * `USD` - Доллар $
+        * `EUR` - Евро €
+    DemandForecastRequest:
+      type: object
+      properties:
+        node_id:
+          type: integer
+          description: ID узла сети (NetworkNode)
+        period:
+          allOf:
+          - $ref: '#/components/schemas/PeriodEnum'
+          default: month
+          description: |-
+            Период прогноза: week / month / quarter
+
+            * `week` - week
+            * `month` - month
+            * `quarter` - quarter
+      required:
+      - node_id
+    DemandForecastResponse:
+      type: object
+      properties:
+        node_id:
+          type: integer
+        node_name:
+          type: string
+        period:
+          type: string
+        forecast:
+          type: string
+        provider:
+          type: string
+        latency_ms:
+          type: integer
+      required:
+      - forecast
+      - latency_ms
+      - node_id
+      - node_name
+      - period
+      - provider
+    EmailOnlyRegister:
+      type: object
+      description: |-
+        Сериализатор регистрации без поля username.
+
+        Переопределяет RegisterSerializer из dj-rest-auth:
+        убирает обязательный username, автогенерирует его из email
+        с гарантией уникальности.
+      properties:
+        email:
+          type: string
+          format: email
+        password1:
+          type: string
+          writeOnly: true
+          title: Password
+        password2:
+          type: string
+          writeOnly: true
+          title: Confirm password
+      required:
+      - email
+      - password1
+      - password2
+    GenerateProductDescriptionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Название товара
+          maxLength: 255
+        model:
+          type: string
+          description: Модель / артикул
+          maxLength: 100
+        brand:
+          type: string
+          description: Бренд
+          maxLength: 100
+        category:
+          type: string
+          description: Категория товара
+          maxLength: 200
+        characteristics:
+          type: string
+          description: Технические характеристики (в свободной форме)
+          maxLength: 2000
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: ru
+          description: |-
+            Язык описания
+
+            * `ru` - ru
+            * `en` - en
+      required:
+      - name
+    GenerateProductDescriptionResponse:
+      type: object
+      properties:
+        description:
+          type: string
+        provider:
+          type: string
+        latency_ms:
+          type: integer
+      required:
+      - description
+      - latency_ms
+      - provider
+    HistoryMessage:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        content:
+          type: string
+          maxLength: 4000
+      required:
+      - content
+      - role
+    Inventory:
+      type: object
+      description: Сериализатор остатков на складе.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        node:
+          type: integer
+          title: Узел сети
+        node_name:
+          type: string
+          readOnly: true
+        product:
+          type: integer
+          title: Продукт
+        product_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество
+        min_stock_level:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Минимальный остаток (порог alert)
+        is_low_stock:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_low_stock
+      - node
+      - node_name
+      - product
+      - product_name
+    LanguageEnum:
+      enum:
+      - ru
+      - en
+      type: string
+      description: |-
+        * `ru` - ru
+        * `en` - en
+    Login:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+      - password
+    LoginAudit:
+      type: object
+      description: Сериализатор записи аудита входа для кабинета пользователя.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ip_address:
+          type: string
+          readOnly: true
+          nullable: true
+          title: IP-адрес
+        user_agent:
+          type: string
+          readOnly: true
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время
+        success:
+          type: boolean
+          readOnly: true
+          title: Успешный вход
+        failure_reason:
+          type: string
+          readOnly: true
+          title: Причина отказа
+      required:
+      - failure_reason
+      - id
+      - ip_address
+      - success
+      - timestamp
+      - user_agent
+    LogoutRequest:
+      type: object
+      description: Входные данные для logout — refresh-токен.
+      properties:
+        refresh:
+          type: string
+          description: JWT refresh token to blacklist.
+      required:
+      - refresh
+    MovementTypeEnum:
+      enum:
+      - IN
+      - OUT
+      - ADJUSTMENT
+      type: string
+      description: |-
+        * `IN` - Поступление
+        * `OUT` - Расход
+        * `ADJUSTMENT` - Корректировка
+    NetworkNode:
+      type: object
+      description: Сериализатор для модели NetworkNode (полный, для чтения).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        node_type:
+          allOf:
+          - $ref: '#/components/schemas/NodeTypeEnum'
+          title: Тип узла
+        hierarchy_level:
+          type: integer
+          readOnly: true
+          title: Уровень иерархии
+        supplier:
+          type: integer
+          nullable: true
+          title: Поставщик
+        supplier_name:
+          type: string
+          nullable: true
+          readOnly: true
+        debt:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Задолженность перед поставщиком
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        country:
+          type: string
+          title: Страна
+          maxLength: 100
+        city:
+          type: string
+          title: Город
+          maxLength: 100
+        street:
+          type: string
+          title: Улица
+          maxLength: 200
+        house_number:
+          type: string
+          title: Номер дома
+          maxLength: 20
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+      required:
+      - city
+      - country
+      - created_at
+      - debt
+      - email
+      - hierarchy_level
+      - house_number
+      - id
+      - name
+      - node_type
+      - products
+      - street
+      - supplier_name
+    NetworkNodeCreateUpdate:
+      type: object
+      description: Сериализатор для создания и обновления NetworkNode.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        node_type:
+          allOf:
+          - $ref: '#/components/schemas/NodeTypeEnum'
+          title: Тип узла
+        hierarchy_level:
+          type: integer
+          readOnly: true
+          title: Уровень иерархии
+        supplier:
+          type: integer
+          nullable: true
+          title: Поставщик
+        debt:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Задолженность перед поставщиком
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        country:
+          type: string
+          title: Страна
+          maxLength: 100
+        city:
+          type: string
+          title: Город
+          maxLength: 100
+        street:
+          type: string
+          title: Улица
+          maxLength: 200
+        house_number:
+          type: string
+          title: Номер дома
+          maxLength: 20
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+      required:
+      - city
+      - country
+      - created_at
+      - debt
+      - email
+      - hierarchy_level
+      - house_number
+      - id
+      - name
+      - node_type
+      - street
+    NodeTypeEnum:
+      enum:
+      - FACTORY
+      - RETAIL_NETWORK
+      - INDIVIDUAL_ENTREPRENEUR
+      type: string
+      description: |-
+        * `FACTORY` - Завод
+        * `RETAIL_NETWORK` - Розничная сеть
+        * `INDIVIDUAL_ENTREPRENEUR` - Индивидуальный предприниматель
+    Order:
+      type: object
+      description: Сериализатор заказа (полный, для чтения).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        buyer:
+          type: integer
+          nullable: true
+          title: Покупатель
+        seller_node:
+          type: integer
+          title: Узел-продавец
+        seller_node_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Сумма заказа
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        note:
+          type: string
+          title: Примечание
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - created_at
+      - id
+      - items
+      - seller_node
+      - seller_node_name
+      - status_display
+      - updated_at
+    OrderItem:
+      type: object
+      description: Сериализатор позиции заказа.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Продукт
+        product_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена за единицу
+        line_total:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - product
+      - product_name
+      - unit_price
+    OrderMini:
+      type: object
+      description: Краткий сериализатор заказа для кабинета.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Статус
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Сумма заказа
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+      required:
+      - created_at
+      - id
+    OrderStatusEnum:
+      enum:
+      - PENDING
+      - CONFIRMED
+      - SHIPPED
+      - DELIVERED
+      - CANCELLED
+      type: string
+      description: |-
+        * `PENDING` - Ожидает подтверждения
+        * `CONFIRMED` - Подтверждён
+        * `SHIPPED` - Отправлен
+        * `DELIVERED` - Доставлен
+        * `CANCELLED` - Отменён
+    OrderWrite:
+      type: object
+      description: Сериализатор для создания/обновления заказа.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        buyer:
+          type: integer
+          nullable: true
+          title: Покупатель
+        seller_node:
+          type: integer
+          title: Узел-продавец
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Статус
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Сумма заказа
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        note:
+          type: string
+          title: Примечание
+      required:
+      - id
+      - seller_node
+    OrgInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        inn:
+          type: string
+      required:
+      - id
+      - inn
+      - name
+    OrgInviteRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          description: Email сотрудника для приглашения
+      required:
+      - email
+    OrgInviteResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+        email:
+          type: string
+          format: email
+        accepted:
+          type: boolean
+        member_added:
+          type: boolean
+      required:
+      - accepted
+      - detail
+      - email
+      - member_added
+    OrgMember:
+      type: object
+      description: Сериализатор сотрудника организации.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+        account_type:
+          allOf:
+          - $ref: '#/components/schemas/AccountTypeEnum'
+          title: Тип аккаунта
+        account_type_display:
+          type: string
+          readOnly: true
+        two_factor_enabled:
+          type: boolean
+          title: 2FA включена
+        joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - account_type_display
+      - email
+      - first_name
+      - id
+      - joined
+      - last_name
+      - username
+    OrgMembersResponse:
+      type: object
+      properties:
+        organization:
+          $ref: '#/components/schemas/OrgInfo'
+        members_count:
+          type: integer
+        members:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrgMember'
+      required:
+      - members
+      - members_count
+      - organization
+    Organization:
+      type: object
+      description: Сериализатор для модели Organization.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название организации
+          maxLength: 255
+        inn:
+          type: string
+          title: ИНН
+          description: 10 цифр для юрлиц, 12 для ИП
+          pattern: ^\d{10}(\d{2})?$
+          maxLength: 12
+        kpp:
+          type: string
+          title: КПП
+          description: 9 цифр (только для юрлиц)
+          pattern: ^(\d{9})?$
+          maxLength: 9
+        legal_address:
+          type: string
+          title: Юридический адрес
+          maxLength: 500
+        contact_person:
+          type: string
+          title: Контактное лицо
+          maxLength: 255
+        contact_email:
+          type: string
+          format: email
+          title: Контактный email
+          maxLength: 254
+        contact_phone:
+          type: string
+          title: Контактный телефон
+          maxLength: 30
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - contact_email
+      - contact_person
+      - created_at
+      - id
+      - inn
+      - legal_address
+      - name
+      - updated_at
+    PasswordChange:
+      type: object
+      properties:
+        new_password1:
+          type: string
+          maxLength: 128
+        new_password2:
+          type: string
+          maxLength: 128
+      required:
+      - new_password1
+      - new_password2
+    PasswordReset:
+      type: object
+      description: Serializer for requesting a password reset e-mail.
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    PasswordResetConfirm:
+      type: object
+      description: Serializer for confirming a password reset attempt.
+      properties:
+        new_password1:
+          type: string
+          maxLength: 128
+        new_password2:
+          type: string
+          maxLength: 128
+        uid:
+          type: string
+        token:
+          type: string
+      required:
+      - new_password1
+      - new_password2
+      - token
+      - uid
+    PatchedCategory:
+      type: object
+      description: Сериализатор для модели Category.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 200
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Описание
+        parent:
+          type: integer
+          nullable: true
+          title: Родительская категория
+        children_count:
+          type: integer
+          readOnly: true
+    PatchedInventory:
+      type: object
+      description: Сериализатор остатков на складе.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        node:
+          type: integer
+          title: Узел сети
+        node_name:
+          type: string
+          readOnly: true
+        product:
+          type: integer
+          title: Продукт
+        product_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество
+        min_stock_level:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Минимальный остаток (порог alert)
+        is_low_stock:
+          type: boolean
+          readOnly: true
+    PatchedNetworkNodeCreateUpdate:
+      type: object
+      description: Сериализатор для создания и обновления NetworkNode.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        node_type:
+          allOf:
+          - $ref: '#/components/schemas/NodeTypeEnum'
+          title: Тип узла
+        hierarchy_level:
+          type: integer
+          readOnly: true
+          title: Уровень иерархии
+        supplier:
+          type: integer
+          nullable: true
+          title: Поставщик
+        debt:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Задолженность перед поставщиком
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        country:
+          type: string
+          title: Страна
+          maxLength: 100
+        city:
+          type: string
+          title: Город
+          maxLength: 100
+        street:
+          type: string
+          title: Улица
+          maxLength: 200
+        house_number:
+          type: string
+          title: Номер дома
+          maxLength: 20
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+    PatchedOrderWrite:
+      type: object
+      description: Сериализатор для создания/обновления заказа.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        buyer:
+          type: integer
+          nullable: true
+          title: Покупатель
+        seller_node:
+          type: integer
+          title: Узел-продавец
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          title: Статус
+        total_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          title: Сумма заказа
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        note:
+          type: string
+          title: Примечание
+    PatchedOrganization:
+      type: object
+      description: Сериализатор для модели Organization.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название организации
+          maxLength: 255
+        inn:
+          type: string
+          title: ИНН
+          description: 10 цифр для юрлиц, 12 для ИП
+          pattern: ^\d{10}(\d{2})?$
+          maxLength: 12
+        kpp:
+          type: string
+          title: КПП
+          description: 9 цифр (только для юрлиц)
+          pattern: ^(\d{9})?$
+          maxLength: 9
+        legal_address:
+          type: string
+          title: Юридический адрес
+          maxLength: 500
+        contact_person:
+          type: string
+          title: Контактное лицо
+          maxLength: 255
+        contact_email:
+          type: string
+          format: email
+          title: Контактный email
+          maxLength: 254
+        contact_phone:
+          type: string
+          title: Контактный телефон
+          maxLength: 30
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+    PatchedProductWrite:
+      type: object
+      description: |-
+        Сериализатор для создания/обновления Product.
+
+        При создании (POST) категория обязательна.
+        При обновлении (PATCH/PUT) категорию можно не передавать.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        model:
+          type: string
+          title: Модель
+          maxLength: 100
+        sku:
+          type: string
+          nullable: true
+          title: Артикул (SKU)
+          maxLength: 100
+        brand:
+          type: string
+          title: Бренд
+          maxLength: 100
+        category:
+          type: integer
+          nullable: true
+          title: Категория
+        description:
+          type: string
+          title: Описание
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Остаток на складе
+        image_url:
+          type: string
+          format: uri
+          title: Ссылка на изображение
+          maxLength: 200
+        release_date:
+          type: string
+          format: date
+          title: Дата выхода на рынок
+        network_node:
+          type: integer
+          title: Звено сети
+    PatchedRFQWrite:
+      type: object
+      description: Сериализатор для создания/обновления RFQ с вложенными позициями.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        supplier_node:
+          type: integer
+          title: Поставщик (узел сети)
+        buyer_org:
+          type: integer
+          title: Закупщик (организация)
+        buyer_user:
+          type: integer
+          nullable: true
+          title: Пользователь-закупщик
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusD74Enum'
+          title: Статус
+        note:
+          type: string
+          title: Примечание
+        supplier_note:
+          type: string
+          title: Ответ поставщика
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RFQItemWrite'
+    PatchedReturnRequestWrite:
+      type: object
+      description: Сериализатор для создания/обновления заявки на возврат.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          nullable: true
+          title: Заказ
+        product:
+          type: integer
+          title: Продукт
+        buyer:
+          type: integer
+          nullable: true
+          title: Покупатель
+        node:
+          type: integer
+          title: Узел сети
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          title: Причина возврата
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReturnRequestStatusEnum'
+          title: Статус
+        description:
+          type: string
+          title: Описание проблемы
+        resolution_note:
+          type: string
+          title: Решение (ответ магазина)
+    PatchedUserDetails:
+      type: object
+      description: User model w/o password
+      properties:
+        pk:
+          type: integer
+          readOnly: true
+          title: ID
+        username:
+          type: string
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Адрес электронной почты
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+    PatchedUserProfileMe:
+      type: object
+      description: Сериализатор профиля для self-service кабинета.
+      properties:
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 30
+        account_type:
+          allOf:
+          - $ref: '#/components/schemas/AccountTypeEnum'
+          readOnly: true
+          title: Тип аккаунта
+        two_factor_enabled:
+          type: boolean
+          readOnly: true
+          title: 2FA включена
+        loyalty_points:
+          type: integer
+          readOnly: true
+          title: Баллы лояльности
+        consent_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Дата принятия согласия (152-ФЗ)
+        data_deletion_requested:
+          type: boolean
+          readOnly: true
+          title: Запрошено удаление данных
+        organization:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Организация (для B2B)
+    PatchedWishlistItem:
+      type: object
+      description: Сериализатор позиции вишлиста.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название товара
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          title: Ссылка на товар
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена (₽)
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/PriorityEnum'
+          title: Приоритет
+        priority_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WishlistItemStatusEnum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          title: Заметки
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+    PeriodEnum:
+      enum:
+      - week
+      - month
+      - quarter
+      type: string
+      description: |-
+        * `week` - week
+        * `month` - month
+        * `quarter` - quarter
+    PriorityEnum:
+      enum:
+      - HIGH
+      - MEDIUM
+      - LOW
+      type: string
+      description: |-
+        * `HIGH` - Высокий
+        * `MEDIUM` - Средний
+        * `LOW` - Низкий
+    Product:
+      type: object
+      description: Сериализатор для модели Product (полный, для чтения).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        model:
+          type: string
+          title: Модель
+          maxLength: 100
+        sku:
+          type: string
+          nullable: true
+          title: Артикул (SKU)
+          maxLength: 100
+        brand:
+          type: string
+          title: Бренд
+          maxLength: 100
+        category:
+          type: integer
+          nullable: true
+          title: Категория
+        category_name:
+          type: string
+          nullable: true
+          readOnly: true
+        description:
+          type: string
+          title: Описание
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        price_display:
+          type: string
+          readOnly: true
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Остаток на складе
+        image_url:
+          type: string
+          format: uri
+          title: Ссылка на изображение
+          maxLength: 200
+        release_date:
+          type: string
+          format: date
+          title: Дата выхода на рынок
+        network_node:
+          type: integer
+          title: Звено сети
+      required:
+      - category_name
+      - id
+      - model
+      - name
+      - network_node
+      - price_display
+      - release_date
+    ProductWrite:
+      type: object
+      description: |-
+        Сериализатор для создания/обновления Product.
+
+        При создании (POST) категория обязательна.
+        При обновлении (PATCH/PUT) категорию можно не передавать.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 255
+        model:
+          type: string
+          title: Модель
+          maxLength: 100
+        sku:
+          type: string
+          nullable: true
+          title: Артикул (SKU)
+          maxLength: 100
+        brand:
+          type: string
+          title: Бренд
+          maxLength: 100
+        category:
+          type: integer
+          nullable: true
+          title: Категория
+        description:
+          type: string
+          title: Описание
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена
+        currency:
+          allOf:
+          - $ref: '#/components/schemas/CurrencyEnum'
+          title: Валюта
+        stock:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Остаток на складе
+        image_url:
+          type: string
+          format: uri
+          title: Ссылка на изображение
+          maxLength: 200
+        release_date:
+          type: string
+          format: date
+          title: Дата выхода на рынок
+        network_node:
+          type: integer
+          title: Звено сети
+      required:
+      - id
+      - model
+      - name
+      - network_node
+      - release_date
+    RFQ:
+      type: object
+      description: Сериализатор RFQ (полный, для чтения).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        supplier_node:
+          type: integer
+          title: Поставщик (узел сети)
+        supplier_node_name:
+          type: string
+          readOnly: true
+        buyer_org:
+          type: integer
+          title: Закупщик (организация)
+        buyer_org_name:
+          type: string
+          readOnly: true
+        buyer_user:
+          type: integer
+          nullable: true
+          title: Пользователь-закупщик
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusD74Enum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          title: Примечание
+        supplier_note:
+          type: string
+          title: Ответ поставщика
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RFQItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - buyer_org
+      - buyer_org_name
+      - created_at
+      - id
+      - items
+      - status_display
+      - supplier_node
+      - supplier_node_name
+      - updated_at
+    RFQItem:
+      type: object
+      description: Сериализатор позиции RFQ (чтение).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Продукт
+        product_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Желаемая цена за единицу
+        line_total:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          title: Примечание по позиции
+      required:
+      - id
+      - line_total
+      - product
+      - product_name
+    RFQItemWrite:
+      type: object
+      description: Сериализатор позиции RFQ для создания/обновления.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Продукт
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Желаемая цена за единицу
+        note:
+          type: string
+          title: Примечание по позиции
+      required:
+      - id
+      - product
+    RFQStatusUpdate:
+      type: object
+      description: Сериализатор для смены статуса RFQ.
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusD74Enum'
+        supplier_note:
+          type: string
+          maxLength: 2000
+      required:
+      - status
+    RFQWrite:
+      type: object
+      description: Сериализатор для создания/обновления RFQ с вложенными позициями.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        supplier_node:
+          type: integer
+          title: Поставщик (узел сети)
+        buyer_org:
+          type: integer
+          title: Закупщик (организация)
+        buyer_user:
+          type: integer
+          nullable: true
+          title: Пользователь-закупщик
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusD74Enum'
+          title: Статус
+        note:
+          type: string
+          title: Примечание
+        supplier_note:
+          type: string
+          title: Ответ поставщика
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RFQItemWrite'
+      required:
+      - buyer_org
+      - id
+      - supplier_node
+    ReasonEnum:
+      enum:
+      - DEFECT
+      - NOT_AS_DESCRIBED
+      - CHANGED_MIND
+      - WARRANTY
+      - OTHER
+      type: string
+      description: |-
+        * `DEFECT` - Брак / заводской дефект
+        * `NOT_AS_DESCRIBED` - Не соответствует описанию
+        * `CHANGED_MIND` - Передумал / не подошло
+        * `WARRANTY` - Гарантийный случай
+        * `OTHER` - Другое
+    ResendEmailVerification:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+      - email
+    RestAuthDetail:
+      type: object
+      properties:
+        detail:
+          type: string
+          readOnly: true
+      required:
+      - detail
+    ReturnRequest:
+      type: object
+      description: Сериализатор заявки на возврат (полный, для чтения).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          nullable: true
+          title: Заказ
+        product:
+          type: integer
+          title: Продукт
+        product_name:
+          type: string
+          readOnly: true
+        buyer:
+          type: integer
+          nullable: true
+          title: Покупатель
+        node:
+          type: integer
+          title: Узел сети
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          title: Причина возврата
+        reason_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReturnRequestStatusEnum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          title: Описание проблемы
+        resolution_note:
+          type: string
+          title: Решение (ответ магазина)
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - created_at
+      - description
+      - id
+      - node
+      - product
+      - product_name
+      - reason
+      - reason_display
+      - status_display
+      - updated_at
+    ReturnRequestMini:
+      type: object
+      description: Краткий сериализатор заявки на возврат для кабинета.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          title: Причина возврата
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReturnRequestStatusEnum'
+          title: Статус
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+      required:
+      - created_at
+      - id
+      - reason
+    ReturnRequestStatusEnum:
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      - COMPLETED
+      type: string
+      description: |-
+        * `PENDING` - На рассмотрении
+        * `APPROVED` - Одобрен
+        * `REJECTED` - Отклонён
+        * `COMPLETED` - Завершён
+    ReturnRequestWrite:
+      type: object
+      description: Сериализатор для создания/обновления заявки на возврат.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          nullable: true
+          title: Заказ
+        product:
+          type: integer
+          title: Продукт
+        buyer:
+          type: integer
+          nullable: true
+          title: Покупатель
+        node:
+          type: integer
+          title: Узел сети
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          title: Причина возврата
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReturnRequestStatusEnum'
+          title: Статус
+        description:
+          type: string
+          title: Описание проблемы
+        resolution_note:
+          type: string
+          title: Решение (ответ магазина)
+      required:
+      - description
+      - id
+      - node
+      - product
+      - reason
+    RoleEnum:
+      enum:
+      - user
+      - assistant
+      type: string
+      description: |-
+        * `user` - user
+        * `assistant` - assistant
+    ShoppingAdviceRequest:
+      type: object
+      properties:
+        budget:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Доступный бюджет в рублях (≥ 0, необязательно)
+        extra_context:
+          type: string
+          description: Дополнительный контекст (повод, дата и т.п.)
+          maxLength: 500
+    ShoppingAdviceResponse:
+      type: object
+      properties:
+        advice:
+          type: string
+        wishlist_summary:
+          type: string
+        provider:
+          type: string
+        latency_ms:
+          type: integer
+      required:
+      - advice
+      - latency_ms
+      - provider
+      - wishlist_summary
+    StatusD74Enum:
+      enum:
+      - DRAFT
+      - SUBMITTED
+      - ACCEPTED
+      - REJECTED
+      - CANCELLED
+      type: string
+      description: |-
+        * `DRAFT` - Черновик
+        * `SUBMITTED` - Отправлена
+        * `ACCEPTED` - Принята
+        * `REJECTED` - Отклонена
+        * `CANCELLED` - Отменена
+    StockMovement:
+      type: object
+      description: Сериализатор движения товара.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        inventory:
+          type: integer
+          title: Запись остатка
+        movement_type:
+          allOf:
+          - $ref: '#/components/schemas/MovementTypeEnum'
+          title: Тип движения
+        quantity:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          title: Количество (+ поступление, - расход)
+        note:
+          type: string
+          title: Примечание
+        order_item:
+          type: integer
+          nullable: true
+          title: Позиция заказа (если привязано)
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+      required:
+      - created_at
+      - id
+      - inventory
+      - movement_type
+      - quantity
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    TokenVerify:
+      type: object
+      properties:
+        token:
+          type: string
+          writeOnly: true
+      required:
+      - token
+    TwoFactorDisable:
+      type: object
+      description: Сериализатор для отключения 2FA — требует текущий TOTP-код.
+      properties:
+        code:
+          type: string
+          maxLength: 8
+          minLength: 6
+      required:
+      - code
+    TwoFactorVerify:
+      type: object
+      description: Сериализатор для подтверждения TOTP-кода.
+      properties:
+        code:
+          type: string
+          maxLength: 8
+          minLength: 6
+      required:
+      - code
+    UserDetails:
+      type: object
+      description: User model w/o password
+      properties:
+        pk:
+          type: integer
+          readOnly: true
+          title: ID
+        username:
+          type: string
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Адрес электронной почты
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+      required:
+      - email
+      - pk
+      - username
+    UserProfileMe:
+      type: object
+      description: Сериализатор профиля для self-service кабинета.
+      properties:
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 30
+        account_type:
+          allOf:
+          - $ref: '#/components/schemas/AccountTypeEnum'
+          readOnly: true
+          title: Тип аккаунта
+        two_factor_enabled:
+          type: boolean
+          readOnly: true
+          title: 2FA включена
+        loyalty_points:
+          type: integer
+          readOnly: true
+          title: Баллы лояльности
+        consent_date:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Дата принятия согласия (152-ФЗ)
+        data_deletion_requested:
+          type: boolean
+          readOnly: true
+          title: Запрошено удаление данных
+        organization:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Организация (для B2B)
+      required:
+      - account_type
+      - consent_date
+      - data_deletion_requested
+      - email
+      - loyalty_points
+      - organization
+      - two_factor_enabled
+      - username
+    VerifyEmail:
+      type: object
+      properties:
+        key:
+          type: string
+          writeOnly: true
+      required:
+      - key
+    Wishlist:
+      type: object
+      description: Сериализатор вишлиста со вложенными товарами.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        items:
+          type: array
+          items: {}
+          readOnly: true
+        items_count:
+          type: integer
+          readOnly: true
+        total_price:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - created_at
+      - id
+      - items
+      - items_count
+      - total_price
+      - updated_at
+    WishlistItem:
+      type: object
+      description: Сериализатор позиции вишлиста.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название товара
+          maxLength: 255
+        url:
+          type: string
+          format: uri
+          title: Ссылка на товар
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена (₽)
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/PriorityEnum'
+          title: Приоритет
+        priority_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WishlistItemStatusEnum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        notes:
+          type: string
+          title: Заметки
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Время обновления
+      required:
+      - created_at
+      - id
+      - name
+      - priority_display
+      - status_display
+      - updated_at
+    WishlistItemStatusEnum:
+      enum:
+      - WANT
+      - BOUGHT
+      - SKIPPED
+      type: string
+      description: |-
+        * `WANT` - Хочу купить
+        * `BOUGHT` - Куплено
+        * `SKIPPED` - Отложено
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

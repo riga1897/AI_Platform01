@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="EN Platform">
+  <rect x="5" y="5" width="22" height="22" rx="3" fill="#1a73e8"/>
+  <rect x="1" y="10" width="4" height="3" rx="1" fill="#90caf9"/>
+  <rect x="1" y="15" width="4" height="3" rx="1" fill="#90caf9"/>
+  <rect x="1" y="20" width="4" height="3" rx="1" fill="#90caf9"/>
+  <rect x="27" y="10" width="4" height="3" rx="1" fill="#90caf9"/>
+  <rect x="27" y="15" width="4" height="3" rx="1" fill="#90caf9"/>
+  <rect x="27" y="20" width="4" height="3" rx="1" fill="#90caf9"/>
+  <text x="16" y="20" font-family="monospace" font-size="9" fill="white" text-anchor="middle" font-weight="bold">EN</text>
+</svg>

@@ -1,0 +1,17 @@
+{% extends "rest_framework/base.html" %}
+{% load static %}
+
+{% block title %}{% if name %}{{ name }} – {% endif %}EN Platform API{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+{% endblock %}
+
+{% block branding %}
+    <a class='navbar-brand' href='/'>
+        <img src="{% static 'img/logo.svg' %}"
+             alt="EN Platform API"
+             style="height:36px; width:auto; vertical-align:middle; max-width:160px;">
+    </a>
+{% endblock %}

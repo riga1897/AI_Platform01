@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480" role="img" aria-label="Air purifier">
+  <rect width="640" height="480" fill="#f8fafc"/>
+  <rect x="212" y="86" width="216" height="300" rx="38" fill="#e2e8f0" stroke="#94a3b8" stroke-width="8"/>
+  <rect x="252" y="132" width="136" height="42" rx="18" fill="#0f766e"/>
+  <g stroke="#64748b" stroke-width="8" stroke-linecap="round">
+    <path d="M252 218h136"/>
+    <path d="M252 248h136"/>
+    <path d="M252 278h136"/>
+    <path d="M252 308h136"/>
+  </g>
+  <circle cx="320" cy="355" r="14" fill="#22c55e"/>
+  <text x="320" y="430" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#334155">AIRCARE</text>
+</svg>

@@ -1,0 +1,63 @@
+# Keep Docker build context small and secret-free.
+
+# VCS and local editor state
+.git
+.github
+.idea
+.vscode
+*.swp
+*.swo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.docker.example
+.envrc
+
+# Python local/runtime artifacts
+.venv
+venv
+env
+ENV
+__pycache__
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache
+.pytest_tmp_*
+.ruff_cache
+.mypy_cache
+.coverage
+.coverage.*
+htmlcov
+
+# Node/frontend generated artifacts
+frontend/node_modules
+frontend/dist
+frontend/.vite
+frontend/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Django generated/runtime data
+staticfiles
+media
+private_media
+db.sqlite3
+db.sqlite3-journal
+*.log
+
+# Build/package artifacts
+build
+dist
+target
+*.egg-info
+.cache
+
+# Local temporary files
+_tmp_*
+tmp_schema*.yaml
+tmp_schema*.yml

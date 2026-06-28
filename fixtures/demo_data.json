@@ -1,0 +1,690 @@
+[
+{
+  "model": "network.networknode",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.338Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "factory1@electrotech.ru",
+    "country": "Россия",
+    "city": "Москва",
+    "street": "Промышленная",
+    "house_number": "15",
+    "name": "ЭлектроТех Завод",
+    "node_type": "FACTORY",
+    "hierarchy_level": 0,
+    "supplier": null,
+    "debt": "0.00"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.340Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "info@technoprom.ru",
+    "country": "Россия",
+    "city": "Санкт-Петербург",
+    "street": "Заводская",
+    "house_number": "42",
+    "name": "ТехноПром",
+    "node_type": "FACTORY",
+    "hierarchy_level": 0,
+    "supplier": null,
+    "debt": "0.00"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.340Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "contact@digitalfactory.kz",
+    "country": "Казахстан",
+    "city": "Алматы",
+    "street": "Индустриальная",
+    "house_number": "7",
+    "name": "Digital Factory",
+    "node_type": "FACTORY",
+    "hierarchy_level": 0,
+    "supplier": null,
+    "debt": "0.00"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 4,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.342Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "sales@electromarket.ru",
+    "country": "Россия",
+    "city": "Москва",
+    "street": "Тверская",
+    "house_number": "10",
+    "name": "ЭлектроМаркет",
+    "node_type": "RETAIL_NETWORK",
+    "hierarchy_level": 1,
+    "supplier": 1,
+    "debt": "150000.50"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 5,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.344Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "info@technocity.ru",
+    "country": "Россия",
+    "city": "Новосибирск",
+    "street": "Красный проспект",
+    "house_number": "25",
+    "name": "ТехноСити",
+    "node_type": "RETAIL_NETWORK",
+    "hierarchy_level": 1,
+    "supplier": 2,
+    "debt": "250000.00"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 6,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.345Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "shop@digitalworld.ru",
+    "country": "Россия",
+    "city": "Екатеринбург",
+    "street": "Ленина",
+    "house_number": "33",
+    "name": "Цифровой Мир",
+    "node_type": "RETAIL_NETWORK",
+    "hierarchy_level": 1,
+    "supplier": 1,
+    "debt": "75000.25"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 7,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.346Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "mega@electromarket.ru",
+    "country": "Россия",
+    "city": "Казань",
+    "street": "Баумана",
+    "house_number": "5",
+    "name": "МегаЭлектро",
+    "node_type": "RETAIL_NETWORK",
+    "hierarchy_level": 2,
+    "supplier": 4,
+    "debt": "50000.00"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 8,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.348Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "ivanov@mail.ru",
+    "country": "Казахстан",
+    "city": "Нур-Султан",
+    "street": "Кабанбай батыра",
+    "house_number": "12",
+    "name": "ИП Иванов А.С.",
+    "node_type": "INDIVIDUAL_ENTREPRENEUR",
+    "hierarchy_level": 1,
+    "supplier": 3,
+    "debt": "30000.00"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 9,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.349Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "petrov@mail.ru",
+    "country": "Россия",
+    "city": "Омск",
+    "street": "Ленина",
+    "house_number": "8",
+    "name": "ИП Петров Б.В.",
+    "node_type": "INDIVIDUAL_ENTREPRENEUR",
+    "hierarchy_level": 2,
+    "supplier": 5,
+    "debt": "12500.75"
+  }
+},
+{
+  "model": "network.networknode",
+  "pk": 10,
+  "fields": {
+    "created_at": "2026-04-29T09:14:15.350Z",
+    "updated_at": "2026-04-29T12:32:38.498Z",
+    "email": "sidorova@mail.ru",
+    "country": "Россия",
+    "city": "Москва",
+    "street": "Арбат",
+    "house_number": "20",
+    "name": "ИП Сидорова К.М.",
+    "node_type": "INDIVIDUAL_ENTREPRENEUR",
+    "hierarchy_level": 3,
+    "supplier": 7,
+    "debt": "8000.00"
+  }
+},
+{
+  "model": "network.category",
+  "pk": 1,
+  "fields": {
+    "name": "Электроника",
+    "slug": "electronics",
+    "description": "Потребительская электроника",
+    "parent": null
+  }
+},
+{
+  "model": "network.category",
+  "pk": 2,
+  "fields": {
+    "name": "Смартфоны",
+    "slug": "smartphones",
+    "description": "Мобильные телефоны и смартфоны",
+    "parent": 1
+  }
+},
+{
+  "model": "network.category",
+  "pk": 3,
+  "fields": {
+    "name": "Ноутбуки",
+    "slug": "laptops",
+    "description": "Портативные компьютеры",
+    "parent": 1
+  }
+},
+{
+  "model": "network.category",
+  "pk": 4,
+  "fields": {
+    "name": "Планшеты",
+    "slug": "tablets",
+    "description": "Планшетные компьютеры",
+    "parent": 1
+  }
+},
+{
+  "model": "network.category",
+  "pk": 5,
+  "fields": {
+    "name": "Аудио",
+    "slug": "audio",
+    "description": "Наушники, колонки, гарнитуры",
+    "parent": 1
+  }
+},
+{
+  "model": "network.category",
+  "pk": 6,
+  "fields": {
+    "name": "Носимая электроника",
+    "slug": "wearables",
+    "description": "Умные часы, фитнес-браслеты",
+    "parent": 1
+  }
+},
+{
+  "model": "network.category",
+  "pk": 7,
+  "fields": {
+    "name": "Сетевое оборудование",
+    "slug": "networking",
+    "description": "Роутеры, коммутаторы, точки доступа",
+    "parent": 1
+  }
+},
+{
+  "model": "network.category",
+  "pk": 8,
+  "fields": {
+    "name": "Телевизоры",
+    "slug": "tv",
+    "description": "Телевизоры и мониторы",
+    "parent": 1
+  }
+},
+{
+  "model": "network.product",
+  "pk": 1,
+  "fields": {
+    "name": "Смартфон Galaxy Pro",
+    "model": "GP-2024",
+    "release_date": "2024-03-15",
+    "network_node": 1,
+    "category": 2,
+    "description": "Флагманский смартфон с AMOLED-дисплеем 6.7\", камерой 108 Мп и аккумулятором 5000 мАч. Поддержка 5G, NFC, IP68.",
+    "brand": "Samsung",
+    "sku": "SKU-SP-001",
+    "price": "79990.00",
+    "currency": "RUB",
+    "stock": 45,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 2,
+  "fields": {
+    "name": "Ноутбук UltraBook",
+    "model": "UB-500",
+    "release_date": "2024-01-10",
+    "network_node": 1,
+    "category": 3,
+    "description": "Тонкий ноутбук для работы и учёбы. Intel Core i5, 16 ГБ RAM, SSD 512 ГБ, дисплей 14\" IPS 1920×1080.",
+    "brand": "Lenovo",
+    "sku": "SKU-NB-001",
+    "price": "59990.00",
+    "currency": "RUB",
+    "stock": 20,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 3,
+  "fields": {
+    "name": "Планшет TabMax",
+    "model": "TM-10",
+    "release_date": "2023-11-20",
+    "network_node": 2,
+    "category": 4,
+    "description": "Планшет 10.1\" с процессором Snapdragon 870, 6 ГБ RAM, 128 ГБ памяти. Поддержка стилуса, LTE.",
+    "brand": "Xiaomi",
+    "sku": "SKU-TB-001",
+    "price": "29990.00",
+    "currency": "RUB",
+    "stock": 35,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 4,
+  "fields": {
+    "name": "Наушники SoundPro",
+    "model": "SP-300",
+    "release_date": "2024-05-01",
+    "network_node": 2,
+    "category": 5,
+    "description": "Беспроводные наушники с активным шумоподавлением. До 30 часов работы, быстрая зарядка, складная конструкция.",
+    "brand": "Sony",
+    "sku": "SKU-AU-001",
+    "price": "14990.00",
+    "currency": "RUB",
+    "stock": 80,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 5,
+  "fields": {
+    "name": "Умные часы WatchX",
+    "model": "WX-2",
+    "release_date": "2024-02-28",
+    "network_node": 3,
+    "category": 6,
+    "description": "Спортивные умные часы с GPS, пульсометром и мониторингом сна. Водозащита IP68, до 14 дней без зарядки.",
+    "brand": "Garmin",
+    "sku": "SKU-WR-001",
+    "price": "24990.00",
+    "currency": "RUB",
+    "stock": 25,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 6,
+  "fields": {
+    "name": "Телевизор ViewMax",
+    "model": "VM-55",
+    "release_date": "2023-08-15",
+    "network_node": 4,
+    "category": 8,
+    "description": "OLED-телевизор 55\", 4K UHD, Smart TV, HDR10+, частота 120 Гц. Встроенный голосовой помощник.",
+    "brand": "LG",
+    "sku": "SKU-TV-001",
+    "price": "89990.00",
+    "currency": "RUB",
+    "stock": 10,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 7,
+  "fields": {
+    "name": "Колонка BassBox",
+    "model": "BB-100",
+    "release_date": "2024-04-10",
+    "network_node": 5,
+    "category": 5,
+    "description": "Портативная Bluetooth-колонка 40 Вт, IPX7, до 24 часов работы. Мощный бас, стерео-режим с парной колонкой.",
+    "brand": "JBL",
+    "sku": "SKU-AU-002",
+    "price": "9990.00",
+    "currency": "RUB",
+    "stock": 60,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 8,
+  "fields": {
+    "name": "Фитнес-браслет FitBand",
+    "model": "FB-5",
+    "release_date": "2024-06-01",
+    "network_node": 8,
+    "category": 6,
+    "description": "Фитнес-браслет с пульсометром, шагомером и уведомлениями. До 14 дней без зарядки, AMOLED-экран.",
+    "brand": "Xiaomi",
+    "sku": "SKU-WR-002",
+    "price": "3990.00",
+    "currency": "RUB",
+    "stock": 120,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 9,
+  "fields": {
+    "name": "Роутер NetSpeed",
+    "model": "NS-1000",
+    "release_date": "2023-09-25",
+    "network_node": 6,
+    "category": 7,
+    "description": "Wi-Fi 6 роутер до 3000 Мбит/с, 4 внешние антенны, охват до 200 м². Поддержка MU-MIMO, WPA3.",
+    "brand": "TP-Link",
+    "sku": "SKU-NW-001",
+    "price": "7990.00",
+    "currency": "RUB",
+    "stock": 40,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.product",
+  "pk": 10,
+  "fields": {
+    "name": "Веб-камера CamHD",
+    "model": "CH-720",
+    "release_date": "2024-01-05",
+    "network_node": 9,
+    "category": 1,
+    "description": "Full HD веб-камера 1080p/30fps, автофокус, встроенный микрофон с шумоподавлением, USB-A.",
+    "brand": "Logitech",
+    "sku": "SKU-PC-001",
+    "price": "4990.00",
+    "currency": "RUB",
+    "stock": 55,
+    "image_url": ""
+  }
+},
+{
+  "model": "network.order",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.484Z",
+    "updated_at": "2026-04-29T12:35:11.484Z",
+    "buyer": null,
+    "seller_node": 4,
+    "status": "DELIVERED",
+    "total_amount": "79990.00",
+    "currency": "RUB",
+    "note": "Доставка по Москве"
+  }
+},
+{
+  "model": "network.order",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.492Z",
+    "updated_at": "2026-04-29T12:35:11.492Z",
+    "buyer": null,
+    "seller_node": 5,
+    "status": "CONFIRMED",
+    "total_amount": "44980.00",
+    "currency": "RUB",
+    "note": ""
+  }
+},
+{
+  "model": "network.order",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.501Z",
+    "updated_at": "2026-04-29T12:35:11.501Z",
+    "buyer": null,
+    "seller_node": 6,
+    "status": "PENDING",
+    "total_amount": "7990.00",
+    "currency": "RUB",
+    "note": ""
+  }
+},
+{
+  "model": "network.orderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "product": 1,
+    "quantity": 1,
+    "unit_price": "79990.00"
+  }
+},
+{
+  "model": "network.orderitem",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "product": 3,
+    "quantity": 1,
+    "unit_price": "29990.00"
+  }
+},
+{
+  "model": "network.orderitem",
+  "pk": 3,
+  "fields": {
+    "order": 2,
+    "product": 4,
+    "quantity": 1,
+    "unit_price": "14990.00"
+  }
+},
+{
+  "model": "network.orderitem",
+  "pk": 4,
+  "fields": {
+    "order": 3,
+    "product": 9,
+    "quantity": 1,
+    "unit_price": "7990.00"
+  }
+},
+{
+  "model": "network.inventory",
+  "pk": 1,
+  "fields": {
+    "node": 4,
+    "product": 1,
+    "quantity": 15,
+    "min_stock_level": 5
+  }
+},
+{
+  "model": "network.inventory",
+  "pk": 2,
+  "fields": {
+    "node": 5,
+    "product": 1,
+    "quantity": 3,
+    "min_stock_level": 5
+  }
+},
+{
+  "model": "network.inventory",
+  "pk": 3,
+  "fields": {
+    "node": 6,
+    "product": 4,
+    "quantity": 2,
+    "min_stock_level": 10
+  }
+},
+{
+  "model": "network.inventory",
+  "pk": 4,
+  "fields": {
+    "node": 6,
+    "product": 9,
+    "quantity": 12,
+    "min_stock_level": 5
+  }
+},
+{
+  "model": "network.stockmovement",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.510Z",
+    "updated_at": "2026-04-29T12:35:11.510Z",
+    "inventory": 1,
+    "movement_type": "IN",
+    "quantity": 15,
+    "note": "Начальный завоз",
+    "order_item": null
+  }
+},
+{
+  "model": "network.stockmovement",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.517Z",
+    "updated_at": "2026-04-29T12:35:11.517Z",
+    "inventory": 2,
+    "movement_type": "IN",
+    "quantity": 10,
+    "note": "Начальный завоз",
+    "order_item": null
+  }
+},
+{
+  "model": "network.stockmovement",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.520Z",
+    "updated_at": "2026-04-29T12:35:11.520Z",
+    "inventory": 2,
+    "movement_type": "OUT",
+    "quantity": -7,
+    "note": "Продажи за неделю",
+    "order_item": null
+  }
+},
+{
+  "model": "network.stockmovement",
+  "pk": 4,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.526Z",
+    "updated_at": "2026-04-29T12:35:11.526Z",
+    "inventory": 3,
+    "movement_type": "IN",
+    "quantity": 20,
+    "note": "Начальный завоз",
+    "order_item": null
+  }
+},
+{
+  "model": "network.stockmovement",
+  "pk": 5,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.528Z",
+    "updated_at": "2026-04-29T12:35:11.528Z",
+    "inventory": 3,
+    "movement_type": "OUT",
+    "quantity": -18,
+    "note": "Продажи",
+    "order_item": null
+  }
+},
+{
+  "model": "network.stockmovement",
+  "pk": 6,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.534Z",
+    "updated_at": "2026-04-29T12:35:11.534Z",
+    "inventory": 4,
+    "movement_type": "IN",
+    "quantity": 12,
+    "note": "Начальный завоз",
+    "order_item": null
+  }
+},
+{
+  "model": "network.returnrequest",
+  "pk": 1,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.538Z",
+    "updated_at": "2026-04-29T12:35:11.538Z",
+    "order": null,
+    "product": 1,
+    "buyer": null,
+    "node": 4,
+    "reason": "DEFECT",
+    "status": "PENDING",
+    "description": "Телефон не включается после распаковки.",
+    "resolution_note": ""
+  }
+},
+{
+  "model": "network.returnrequest",
+  "pk": 2,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.541Z",
+    "updated_at": "2026-04-29T12:35:11.541Z",
+    "order": null,
+    "product": 4,
+    "buyer": null,
+    "node": 5,
+    "reason": "NOT_AS_DESCRIBED",
+    "status": "APPROVED",
+    "description": "Время работы 15ч вместо 30ч.",
+    "resolution_note": "Одобрен возврат или обмен."
+  }
+},
+{
+  "model": "network.returnrequest",
+  "pk": 3,
+  "fields": {
+    "created_at": "2026-04-29T12:35:11.545Z",
+    "updated_at": "2026-04-29T12:35:11.545Z",
+    "order": null,
+    "product": 3,
+    "buyer": null,
+    "node": 6,
+    "reason": "CHANGED_MIND",
+    "status": "REJECTED",
+    "description": "Не подошёл размер.",
+    "resolution_note": "Возврат отклонён: прошло 14 дней."
+  }
+}
+]

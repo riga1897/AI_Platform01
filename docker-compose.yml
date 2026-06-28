@@ -1,0 +1,177 @@
+# =============================================================================
+# EN Platform — Docker Compose (local development)
+#
+# Quick start:
+#   1. cp .env.docker.example .env.docker
+#   2. Fill SECRET_KEY, DJANGO_SUPERUSER_PASSWORD and optional local-only secrets in .env.docker
+#   3. docker compose up --build
+#
+# The web service will be available at http://localhost:8000
+# Django admin will use DJANGO_SUPERUSER_USERNAME and DJANGO_SUPERUSER_PASSWORD from .env.docker.
+#
+# Docker-only frontend dev:
+#   docker compose --profile dev up frontend-dev web db redis
+#   Browser: http://localhost:5173
+#
+# Production-like frontend is built inside Dockerfile for the web image.
+#
+  # Только БД на хосте (Django/Celery через poetry на Windows):
+  #   docker compose up -d db
+  #   В .env: DB_HOST=localhost, DB_PORT=5432, DB_NAME=ai_platform_db, DB_USER=ai_platform_user,
+  #   DB_PASSWORD=ai_platform_password (или DATABASE_URL с теми же учётными данными на localhost:5432)
+  #   Рекомендуемый dev-стек: образ pgvector + scripts/docker-initdb/01-pgvector.sql
+  #   (при первом создании тома: vector в ai_platform_db и в template1 для test_* БД).
+  #   Старый том без init: docker compose down -v (потеря данных) или вручную:
+  #   docker compose exec db psql -U ai_platform_user -d template1 -c "CREATE EXTENSION IF NOT EXISTS vector;"
+#
+# Фронт в контейнере Node (без установки Node на Windows), Django на хосте :8000:
+#   docker compose up frontend-dev
+#   Browser: http://localhost:5173 (или http://127.0.0.1:5173, если Windows/Docker уводит localhost в IPv6)
+#   Production-like build для backend :8000:
+#     docker compose run --rm --no-deps frontend-build
+#     poetry run python manage.py collectstatic --noinput
+#
+# Monorepo (frontend-v2, …): скопируйте блок frontend-dev, замените volume на ./frontend-v2,
+# порт хоста (например 5174) и при необходимости VITE_DEV_PROXY_TARGET.
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # redis — Celery broker (task queue)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # db — PostgreSQL database
+  # ---------------------------------------------------------------------------
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ai_platform_db
+      POSTGRES_USER: ai_platform_user
+      POSTGRES_PASSWORD: ai_platform_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Только при первом init пустого тома: vector в POSTGRES_DB и в template1 (см. файл).
+      - ./scripts/docker-initdb/01-pgvector.sql:/docker-entrypoint-initdb.d/01-pgvector.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ai_platform_user -d ai_platform_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # frontend-dev — Vite (только dev), Node в контейнере; Django — на хосте :8000
+  # ---------------------------------------------------------------------------
+  frontend-dev:
+    image: node:20-bookworm-slim
+    working_dir: /app
+    profiles:
+      - dev
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_dev_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev"
+
+  # ---------------------------------------------------------------------------
+  # frontend-build — one-shot Vite build for host-served Django static collection
+  # ---------------------------------------------------------------------------
+  frontend-build:
+    image: node:20-bookworm-slim
+    working_dir: /app
+    env_file:
+      - .env.docker
+    volumes:
+      - ./frontend:/app
+      - frontend_dev_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run build"
+
+  # ---------------------------------------------------------------------------
+  # celery — background task worker
+  # ---------------------------------------------------------------------------
+  celery:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: python -m celery -A electronics_network worker -l info
+    env_file:
+      - .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - media_data:/app/media
+    healthcheck:
+      test: ["CMD", "python", "-m", "celery", "-A", "electronics_network", "inspect", "ping", "--timeout", "5"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # ---------------------------------------------------------------------------
+  # celery-beat — periodic task scheduler (Celery Beat + DATABASE_SCHEDULER)
+  # ---------------------------------------------------------------------------
+  celery-beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: python -m celery -A electronics_network beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    env_file:
+      - .env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - media_data:/app/media
+
+  # ---------------------------------------------------------------------------
+  # web — Django application served by gunicorn
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: gunicorn electronics_network.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 120
+    env_file:
+      - .env.docker
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      # Persist uploaded media files across container restarts
+      - media_data:/app/media
+
+volumes:
+  postgres_data:
+  media_data:
+  frontend_dev_node_modules:

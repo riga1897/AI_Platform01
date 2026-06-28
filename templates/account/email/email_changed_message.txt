@@ -1,0 +1,8 @@
+{% extends "account/email/base_notification.txt" %}{% load i18n %}
+
+{% block notification_message %}Email-адрес вашей учётной записи был изменён.
+
+Старый адрес: {{ from_email }}
+Новый адрес:  {{ to_email }}
+
+Если это были не вы — немедленно свяжитесь с поддержкой для восстановления доступа к аккаунту.{% endblock %}

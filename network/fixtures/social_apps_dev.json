@@ -1,0 +1,46 @@
+[
+  {
+    "model": "sites.site",
+    "pk": 1,
+    "fields": {
+      "domain": "localhost",
+      "name": "EN Platform (dev)"
+    }
+  },
+  {
+    "model": "socialaccount.socialapp",
+    "pk": 1,
+    "fields": {
+      "provider": "google",
+      "name": "Google (dev)",
+      "client_id": "DEV_GOOGLE_CLIENT_ID",
+      "secret": "DEV_GOOGLE_SECRET",
+      "key": "",
+      "sites": [1]
+    }
+  },
+  {
+    "model": "socialaccount.socialapp",
+    "pk": 2,
+    "fields": {
+      "provider": "yandex",
+      "name": "Yandex (dev)",
+      "client_id": "DEV_YANDEX_CLIENT_ID",
+      "secret": "DEV_YANDEX_SECRET",
+      "key": "",
+      "sites": [1]
+    }
+  },
+  {
+    "model": "socialaccount.socialapp",
+    "pk": 3,
+    "fields": {
+      "provider": "vk",
+      "name": "VK (dev)",
+      "client_id": "DEV_VK_CLIENT_ID",
+      "secret": "DEV_VK_SECRET",
+      "key": "",
+      "sites": [1]
+    }
+  }
+]

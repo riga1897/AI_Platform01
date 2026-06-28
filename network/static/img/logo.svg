@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" width="120" height="40" role="img" aria-label="EN Platform">
+  <!-- Background chip body -->
+  <rect x="4" y="8" width="24" height="24" rx="3" fill="#1a73e8"/>
+
+  <!-- Chip pins left -->
+  <rect x="0" y="13" width="4" height="2.5" rx="1" fill="#90caf9"/>
+  <rect x="0" y="18.75" width="4" height="2.5" rx="1" fill="#90caf9"/>
+  <rect x="0" y="24.5" width="4" height="2.5" rx="1" fill="#90caf9"/>
+
+  <!-- Chip pins right -->
+  <rect x="28" y="13" width="4" height="2.5" rx="1" fill="#90caf9"/>
+  <rect x="28" y="18.75" width="4" height="2.5" rx="1" fill="#90caf9"/>
+  <rect x="28" y="24.5" width="4" height="2.5" rx="1" fill="#90caf9"/>
+
+  <!-- Circuit traces connecting chip to network nodes -->
+  <line x1="32" y1="20" x2="42" y2="20" stroke="#90caf9" stroke-width="1.5"/>
+  <circle cx="42" cy="20" r="2" fill="#1a73e8" stroke="#90caf9" stroke-width="1.5"/>
+  <line x1="42" y1="20" x2="48" y2="14" stroke="#90caf9" stroke-width="1.5"/>
+  <circle cx="48" cy="14" r="2" fill="#1a73e8" stroke="#90caf9" stroke-width="1.5"/>
+  <line x1="42" y1="20" x2="48" y2="26" stroke="#90caf9" stroke-width="1.5"/>
+  <circle cx="48" cy="26" r="2" fill="#1a73e8" stroke="#90caf9" stroke-width="1.5"/>
+
+  <!-- Chip label -->
+  <text x="16" y="22" font-family="monospace" font-size="7" fill="white" text-anchor="middle" font-weight="bold">EN</text>
+
+  <!-- Wordmark -->
+  <text x="56" y="16" font-family="'Segoe UI', Arial, sans-serif" font-size="9" fill="#1a73e8" font-weight="700" letter-spacing="0.3">EN</text>
+  <text x="56" y="28" font-family="'Segoe UI', Arial, sans-serif" font-size="9" fill="#5f6368" font-weight="600" letter-spacing="0.3">Platform</text>
+</svg>

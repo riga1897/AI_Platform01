@@ -1,0 +1,28 @@
+repos:
+  - repo: local
+    hooks:
+      - id: check-merge-conflict
+        name: check for merge conflicts
+        entry: python scripts/check_merge_conflict.py
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format
+        entry: poetry run ruff format
+        language: system
+        types: [python]
+
+      - id: ruff
+        name: ruff
+        entry: poetry run ruff check --fix
+        language: system
+        types: [python]
+
+      - id: mypy
+        name: mypy
+        entry: poetry run mypy
+        language: system
+        args: [--ignore-missing-imports, network, electronics_network, data_sync]
+        types: [python]
+        pass_filenames: false

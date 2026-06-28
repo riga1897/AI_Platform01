@@ -1,0 +1,58 @@
+{% extends "account/email/base_message.html" %}{% load account %}{% load i18n %}
+
+{% block content %}
+{% autoescape off %}{% user_display user as user_display %}
+<h2 style="margin:0 0 8px 0;font-size:24px;font-weight:700;color:#1e293b;letter-spacing:-0.3px;">
+  Подтвердите ваш email
+</h2>
+<p style="margin:0 0 24px 0;font-size:15px;color:#475569;line-height:1.6;">
+  Адрес <strong>{{ email }}</strong> был указан для регистрации на
+  <strong>{{ current_site.name }}</strong>. Нажмите кнопку ниже, чтобы подтвердить его.
+</p>
+
+<!-- CTA Button: VML for Outlook, standard <a> for all other clients -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px 0;">
+  <tr>
+    <td align="center">
+      <!--[if mso]>
+      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word"
+        href="{{ activate_url }}"
+        style="height:48px;v-text-anchor:middle;width:224px;"
+        arcsize="17%"
+        stroke="f"
+        fillcolor="#2563eb">
+        <w:anchorlock/>
+        <center style="color:#ffffff;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">Подтвердить email</center>
+      </v:roundrect>
+      <![endif]-->
+      <!--[if !mso]><!-->
+      <a href="{{ activate_url }}"
+         class="cta-btn"
+         style="display:inline-block;background-color:#2563eb;color:#ffffff;text-decoration:none;
+                font-size:15px;font-weight:600;padding:14px 36px;border-radius:8px;
+                letter-spacing:0.2px;mso-hide:all;">
+        Подтвердить email
+      </a>
+      <!--<![endif]-->
+    </td>
+  </tr>
+</table>
+
+<!-- Fallback link -->
+<p style="margin:0 0 8px 0;font-size:13px;color:#94a3b8;line-height:1.5;">
+  Кнопка не работает? Скопируйте и вставьте ссылку в браузер:
+</p>
+<p style="margin:0 0 28px 0;word-break:break-all;overflow-wrap:break-word;">
+  <a href="{{ activate_url }}" style="font-size:13px;color:#2563eb;">{{ activate_url }}</a>
+</p>
+
+<!-- Divider -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+  <tr><td style="border-top:1px solid #e2e8f0;font-size:0;line-height:0;">&nbsp;</td></tr>
+</table>
+
+<p style="margin:0;font-size:13px;color:#94a3b8;line-height:1.6;">
+  Если вы не регистрировались на {{ current_site.domain }} &mdash; просто проигнорируйте это письмо.
+</p>
+{% endautoescape %}
+{% endblock %}

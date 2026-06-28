@@ -1,0 +1,29 @@
+cd "D:\Projects\Codex\AI_E_Retail"
+# Docker-only local start (no host Python/Node required):
+copy .env.docker.example .env.docker
+# Edit .env.docker before first start:
+# - set SECRET_KEY to any local secret
+# - set DJANGO_SUPERUSER_PASSWORD to create admin user `admin`
+# - keep OPENAI_API_KEY empty unless you need real AI calls
+docker compose up --build
+# Web: http://localhost:8000/
+# Admin: http://localhost:8000/admin/
+# Check: http://localhost:8000/check/
+
+# Docker-only frontend dev:
+docker compose --profile dev up frontend-dev web db redis
+# Frontend dev: http://localhost:5173/
+
+# Stop Docker services without deleting volumes:
+docker compose down
+
+#Собрать фронт в Docker:
+docker compose run --rm --no-deps frontend-build
+#Обновить статику для Django:
+poetry run python manage.py collectstatic --noinput
+#Запустить backend с локальным PostgreSQL:
+.\scripts\dev.ps1 -SkipFrontend
+#Открывать уже backend-версию фронта:
+http://localhost:8000/
+#Проверка backend:
+http://localhost:8000/check/
